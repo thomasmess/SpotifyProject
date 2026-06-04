@@ -1,0 +1,459 @@
+@import './base.css';
+:root {
+    --bg-black: #000000;
+    --bg-dark: #121212;
+    --bg-card: #1f1f1f;
+    --bg-hover: #282828;
+    --bg-hoverplus: #4b4b4b;
+    --bg-hoverlite:#6c6a6a;
+    --spotify-green: #1DB954;
+    --spotify-green-hover: #1ed760;
+    --spotify-green-lite:#328850;
+    --text-dim: #b3b3b3;
+}
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    text-decoration: none;
+    font-family: 'Roboto', sans-serif; 
+}
+body { 
+    background-color: var(--bg-black); 
+    color: white; 
+    height: 100vh; 
+}
+.containernew{
+    display: grid; 
+    grid-template-columns: 250px 1fr 250px;
+    gap: 10px;
+    height: 100vh; 
+    padding: 8px; 
+}
+.container { 
+    display: grid; 
+    grid-template-columns: 250px 1fr;
+    gap: 10px;
+    height: 100vh; 
+    padding: 8px; 
+}
+audio{
+
+    margin-top: 4px;
+    width: 350px;
+}
+audio::-webkit-media-controls-panel {
+  background-color: var(--spotify-green);
+}
+
+.sidebar { 
+   
+    position: relative;
+    background: linear-gradient(#1c482b, #000000);
+    border-radius: 25px;
+    padding: 24px;
+    display: flex;
+    height: 960px;
+    flex-direction: column;
+}
+.createmenu{
+    position: absolute;
+    left: 269px;
+    width: 251px;
+    height: min-content;
+    background: linear-gradient(#1c482b, #000000);
+    border: 1px solid var(--text-dim);
+    border-radius: 8px;
+    margin-top: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+}
+.createmenu2{
+    position: absolute;
+    left: 269px;
+    width: 251px;
+    height: min-content;
+}
+.menu { 
+    display: flex;
+    flex-direction: column;
+    justify-content: left;
+    align-items: baseline;
+    list-style: none; 
+    flex-grow: 1; 
+}
+.menu li { 
+    padding: 12px 0; 
+    color: var(--text-dim); 
+    cursor: pointer; transition: 0.3s; 
+    font-weight: bold; 
+}
+.menu li:hover { 
+    color: white; 
+}
+.btncreate{ 
+    width: 100%;; 
+    margin-top: 10px; 
+    padding: 5px; 
+    border-radius: 20px; 
+    border: none; 
+    font-weight: bold; 
+    cursor: pointer; 
+    background: var(--spotify-green); 
+    color: var(--bg-dark ); 
+}
+.btncreate:hover{
+    transform: scale(1.08);
+    transition: 0.2s;
+    background: var(--spotify-green-hover);
+    color : white;
+}
+
+.btn-createmenu { 
+    width: 90%; 
+    margin-top: 10px; 
+    padding: 10px; 
+    border-radius: 20px; 
+    border: none; 
+    font-weight: bold; 
+    cursor: pointer; 
+    background: var(--spotify-green); 
+    color: var(--bg-hover); 
+}
+.btn-createmenu:hover{
+    transform: scale(1.08);
+    transition: 0.2s;
+    background-color: var(--spotify-green-hover);
+    color: white;
+}
+.btn-menu{
+    background-color: transparent;
+    color :var(--text-dim);
+    margin-top: 20px;
+    text-decoration: none;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn-menu:hover{
+    transform: scale(1.08);
+    transition: 0.2s;
+    color: white;
+}
+.likebutton{
+    width: 40px; 
+    padding: 10px; 
+    background-color: transparent;
+    border-radius: 20px; 
+    border: none; 
+    font-weight: bold; 
+    cursor: pointer; 
+    color: red; 
+}
+.likeOnbutton{
+    width: 40px; 
+    padding: 10px; 
+    background-color: #1c482b;
+    border-radius: 20px; 
+    border: none; 
+    font-weight: bold; 
+    cursor: pointer; 
+    color: red; 
+}
+.likebutton:hover{
+    background: #1c482b;
+}
+.closebutton {
+    width: 40px; 
+    padding: 10px; 
+    border-radius: 20px; 
+    border: none; 
+    font-weight: bold; 
+    cursor: pointer; 
+    color: var(--text-dim);  
+}
+.closebutton:hover{
+    transform: scale(1.08);
+    transition: 0.2s;
+    background-color: rgb(146, 33, 33);
+}
+.pannelli-container {
+    position: absolute;
+    right: 0px;
+    top: 0px;
+    bottom: 0px;
+    margin-top: 8px;
+    display: flex; 
+    gap: 16px;
+    max-width: 90%; 
+    z-index: 10; 
+}
+.upload-container{
+    width: 300px;
+    max-width: 100%;
+    height: 200px; 
+    flex: 1; 
+    border: 1px solid var(--text-dim);
+    background: linear-gradient(#1c482b, #000000);
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    box-sizing: border-box;
+}
+.upload-container input{
+    padding: 5px;
+    margin-bottom: 15px;
+    background: var(--bg-hover);
+    border: 1px solid var(--text-dim);
+    border-radius: 4px;
+    color: white;
+}
+.add-container{
+    width: 300px;
+    max-width: 115%; 
+    height: 100%;
+    max-height: 600px;
+    flex: 1; 
+    overflow-y: scroll;
+    border: 1px solid var(--text-dim);
+    background: linear-gradient(#1c482b, #000000);
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    box-sizing: border-box;
+}
+
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.add-container label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+.add-container select {
+    width: 97%;
+    padding: 8px;
+    margin-bottom: 15px;
+    background: var(--bg-hover);
+    border: 1px solid var(--text-dim);
+    border-radius: 4px;
+    color: white;
+}
+
+.add-container input {
+    width: 97%;
+    padding: 8px;
+    margin-bottom: 15px;
+    background: var(--bg-hover);
+    border: 1px solid var(--text-dim);
+    border-radius: 4px;
+    color: white;
+}
+.add-container input:focus {
+    border-color: white; 
+    outline: none;
+}
+.add-container::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+    background :var(--bg-hoverlite);
+    color: white;
+}
+.add-container::-webkit-scrollbar-thumb {
+    background: var(--text-dim);
+    border-radius: 20px;
+}
+.save-btn {
+    width: 100%;
+    background-color: var(--spotify-green);
+    color: black;
+    border: none;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.save-btn:hover {
+    transform: scale(1.02);
+}
+.dropdown-checkbox {
+    position: relative;
+    width: 250px;
+}
+
+.dropdown-btn {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    text-align: left;
+    border: 1px solid var(--text-dim);
+    background-color: var(--bg-hover);
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 250px;
+    background: var(--bg-hover);
+    border-radius: 6px;
+    padding: 9px;
+    height: 225px;
+    max-height: 200px;
+    overflow-y: scroll;
+    border: white 1px solid;
+    z-index: 1;
+}
+.dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+    background :var(--bg-hoverlite);
+    color: white;
+}
+.dropdown-menu::-webkit-scrollbar-thumb {
+    background: var(--text-dim);
+    border-radius: 10px;
+}
+
+.dropdown-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+}
+.dropdown-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+.dropdown-item label{
+    color: var(--text-dim);
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+.dropdown-item label:hover {
+    color: white;
+    cursor: pointer;
+}
+.main-content {
+    background: linear-gradient(#1c482b, #000000);
+    border-radius: 15px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: scroll;
+    max-height: 950px;
+}
+.main-content::-webkit-scrollbar {
+    width: 6px;
+    background :var(--bg-hoverlite);
+    color: white;
+}
+.main-content::-webkit-scrollbar-thumb {
+    background: var(--text-dim);
+    border-radius: 10px;
+}
+.main-content h2 {
+    display: flex;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+.card-list{
+    display: flex;
+    flex-wrap: wrap;
+    margin: 10px;
+    gap: 5px;
+}
+.card-item {
+    display: flex;
+    justify-content: space-between;
+    background-color: #445844;
+    text-decoration: none;
+    padding: 15px;
+    border-radius: 10px;
+    min-width: 200px;
+    color: white;
+}
+.card-item h4 {
+    text-decoration: none;
+    color:white;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+.card-item h4:hover {
+    transform: scale(1.08);
+}
+.card-item p { 
+    font-size: 14px; 
+    color: var(--text-dim); 
+    margin-bottom: 5px; 
+}
+.card-item:hover{
+     background-color: var(--spotify-green-lite);
+    cursor: pointer;
+}
+.card-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 10px;
+    gap: 5px;
+}
+
+
+
+.open-card h4 {
+   
+    margin-top:20px;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+.open-card{
+    width: 400px;
+    height: 100%;
+    max-width: 100%; 
+    flex: 1; 
+    border: 1px solid var(--text-dim);
+    background: linear-gradient(#1c482b, #000000);
+    padding: 20px;
+    border-radius: 10px;
+    overflow-y: scroll;
+    color: white;
+    box-sizing: border-box;
+}
+.open-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+}
+
+
+.open-card::-webkit-scrollbar {
+
+    width: 4px;
+    height: 4px;
+    background :var(--bg-hoverlite);
+    color: white;
+}
+.open-card::-webkit-scrollbar-thumb {
+    background: var(--text-dim);
+    border-radius: 20px;
+}
