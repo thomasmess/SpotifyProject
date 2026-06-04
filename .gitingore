@@ -1,0 +1,8 @@
+# Cartelle di compilazione .NET
+bin/
+obj/
+
+# File di cache e log di sistema
+*.suo
+*.user
+*.lscache
