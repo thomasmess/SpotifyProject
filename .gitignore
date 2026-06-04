@@ -1,6 +1,7 @@
 # Cartelle di compilazione .NET
 bin/
 obj/
+.vscode/
 
 # File di cache e log di sistema
 *.suo
