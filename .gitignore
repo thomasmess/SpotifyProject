@@ -4,6 +4,7 @@ obj/
 .vscode/
 Frontend_prova/
 appsettings.json/
+appsettings.Development.json/
 MusicFiles/
 Spotify/.vite/deps/
 Properties/
