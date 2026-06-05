@@ -3,7 +3,10 @@ bin/
 obj/
 .vscode/
 Frontend_prova/
-
+appsettings.json/
+MusicFiles/
+Spotify/.vite/deps/
+Properties/
 # File di cache e log di sistema
 *.suo
 *.user
