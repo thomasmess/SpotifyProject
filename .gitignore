@@ -2,6 +2,7 @@
 bin/
 obj/
 .vscode/
+Frontend_prova/
 
 # File di cache e log di sistema
 *.suo
