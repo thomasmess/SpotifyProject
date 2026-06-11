@@ -9,7 +9,7 @@ namespace Spotify.GenereSpoti;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorization]
+
 public class GenereController : ControllerBase
 {
 
@@ -23,13 +23,15 @@ public class GenereController : ControllerBase
     }
 
     [HttpGet("GetAllGeneri")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetAllGeneri()
     {
         return Ok(services.GetAllGeneri());
     }
     [HttpGet("GetGeneriPreferiti")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetGeneriPreferiti()
-    {   //Prendo idutente dal claim personalizzato impostato del token 
+    {
         var claims = HttpContext.User.Claims;
         var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
         if (Guid.TryParse(idUtenteValue, out Guid idUtente))
@@ -40,6 +42,7 @@ public class GenereController : ControllerBase
     }
 
     [HttpGet("GetGenereById/{id}")]
+    [Authorization("USER", "ADMIN")]
 
     public ActionResult GetGenereByID([FromRoute] Guid id)
     {
@@ -48,6 +51,7 @@ public class GenereController : ControllerBase
     }
 
     [HttpGet("GetGenereByIdAlbum/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetGenereByIdAlbum([FromRoute] Guid id)
     {
         var result = services.GetGenereByIdAlbum(id);
@@ -55,12 +59,14 @@ public class GenereController : ControllerBase
     }
 
     [HttpPost("AddGenere")]
+    [Authorization("ADMIN")]
     public ActionResult AddGenere([FromBody] GenereCreateDto dto)
     {
         var newgeneri = services.AddGenere(dto);
         return Ok(newgeneri);
     }
     [HttpPut("TogglePreferitoGenere/{id}")]
+    [Authorization("USER", "ADMIN")]
     public IActionResult TogglePreferitoGenere([FromRoute] Guid id)
     {
         var claims = HttpContext.User.Claims;
@@ -76,6 +82,7 @@ public class GenereController : ControllerBase
     }
 
     [HttpPut("ModifyGenere/{id}")]
+    [Authorization("ADMIN")]
     public ActionResult ModifyGenere([FromRoute] Guid id, [FromBody] GenereCreateDto dto)
     {
         services.ModifyGenere(id, dto);
@@ -83,6 +90,7 @@ public class GenereController : ControllerBase
     }
 
     [HttpDelete("DeleteGeneri/{id}")]
+    [Authorization("ADMIN")]
 
     public ActionResult DeleteGeneri([FromRoute] Guid id)
     {

@@ -11,5 +11,7 @@ public partial class Utente
 
     public string Password { get; set; } = null!;
 
+    public string Tipo { get; set; } = null!;
+
     public virtual ICollection<Preferito> Preferitos { get; set; } = new List<Preferito>();
 }

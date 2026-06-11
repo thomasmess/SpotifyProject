@@ -53,8 +53,8 @@ import { onUnmounted, onMounted, ref } from 'vue';
 const OpenBools= ref(false);
 const OpenGenereBools= ref(false);
 const ModifyAlbumBools = ref(false);
-const album = ref({});// un singolo album, quindi un singolo oggetto , non una lista
-const brani=ref([]);// una lista di brani dell'album quindi un array contenente una lista di elementi  --- la differenza tra [ ] e {} 
+const album = ref({});
+const brani=ref([]);
 const genereSelected=ref([]);
 const branoSelected=ref([]);
 const artista=ref([]);
@@ -134,7 +134,7 @@ async function GetGenereByIdAlbum() {
           return [];
       }
 }
-//Quando il componente viene montato nel DOM, quindi quando si accede alla pagina , con un v-if o in altri casi dove il componente viene chiamato
+
 onMounted(() => {
     GetArtistiByIdAlbum();
     GetBranoByIdAlbum();
@@ -148,7 +148,7 @@ onMounted(() => {
    });
   
 });
-// Quando il componente viene eliminato dal DOM ovvero quando si cambia pagina ad es , oppure con un v-if ecc...
+
 onUnmounted(()=>{
     window.emitter.off('refreshAlbum');
 })

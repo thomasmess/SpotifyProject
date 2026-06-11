@@ -11,7 +11,7 @@ namespace Spotify.ArtistaSpoti;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorization]
+
 public class ArtistaController : ControllerBase
 {
     private readonly ServicesArtista services;
@@ -24,14 +24,16 @@ public class ArtistaController : ControllerBase
     }
 
     [HttpGet("GetAllArtisti")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetAllArtisti()
     {
         return Ok(services.GetAllArtisti());
     }
 
     [HttpGet("GetArtistiPreferiti")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetArtistiPreferiti()
-    {   //Prendo idutente dal claim personalizzato impostato del token 
+    {
         var claims = HttpContext.User.Claims;
         var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
         if (Guid.TryParse(idUtenteValue, out Guid idUtente))
@@ -42,12 +44,14 @@ public class ArtistaController : ControllerBase
     }
 
     [HttpGet("GetArtistiByID/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetArtistiByID([FromRoute] Guid id)
     {
         var result = services.GetArtistaByID(id);
         return Ok(result);
     }
     [HttpGet("GetArtistiByIdAlbum/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetArtistiByIdAlbum([FromRoute] Guid id)
     {
         var result = services.GetArtistaByIdAlbum(id);
@@ -55,12 +59,14 @@ public class ArtistaController : ControllerBase
     }
 
     [HttpPost("AddArtista")]
+    [Authorization("ADMIN")]
     public ActionResult AddArtista([FromBody] ArtistaCreateDto dto)
     {
         var newartista = services.AddArtista(dto);
         return Ok(newartista);
     }
     [HttpPut("TogglePreferitoArtista/{id}")]
+    [Authorization("USER", "ADMIN")]
     public IActionResult TogglePreferitoArtista([FromRoute] Guid id)
     {
         var claims = HttpContext.User.Claims;
@@ -74,6 +80,7 @@ public class ArtistaController : ControllerBase
     }
 
     [HttpPut("ModifyArtista/{id}")]
+    [Authorization("ADMIN")]
     public ActionResult ModifyArtista([FromRoute] Guid id, [FromBody] ArtistaCreateDto dto)
     {
         services.ModifyArtista(id, dto);
@@ -81,6 +88,7 @@ public class ArtistaController : ControllerBase
     }
 
     [HttpDelete("DeleteArtista/{id}")]
+    [Authorization("ADMIN")]
     public ActionResult DeleteArtista([FromRoute] Guid id)
     {
         services.DeleteArtista(id);

@@ -9,7 +9,7 @@ namespace Spotify.AlbumSpoti;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorization]
+
 public class AlbumController : ControllerBase
 {
     private readonly ServicesAlbum services;
@@ -21,12 +21,13 @@ public class AlbumController : ControllerBase
         this.services = services;
     }
     [HttpGet("GetAllAlbum")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetAllAlbum()
     {
         return Ok(services.GetAllAlbum());
     }
     [HttpGet("GetAlbumPreferiti")]
-
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetAlbumPreferiti()
     {
         var claims = HttpContext.User.Claims;
@@ -39,6 +40,7 @@ public class AlbumController : ControllerBase
     }
 
     [HttpGet("GetAlbumByID/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetAlbumByID([FromRoute] Guid id)
     {
         var result = services.GetAlbumByID(id);
@@ -46,6 +48,7 @@ public class AlbumController : ControllerBase
     }
 
     [HttpGet("GetAlbumByIdArtista/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetAlbumByIdArtista([FromRoute] Guid id)
     {
         var result = services.GetAlbumByIdArtista(id);
@@ -53,12 +56,14 @@ public class AlbumController : ControllerBase
     }
 
     [HttpPost("AddAlbum")]
+    [Authorization("ADMIN")]
     public ActionResult AddAlbum([FromBody] AlbumCreateDto dto)
     {
         var newalbum = services.AddAlbum(dto);
         return Ok(newalbum);
     }
     [HttpPut("TogglePreferitoAlbum/{id}")]
+    [Authorization("USER", "ADMIN")]
     public IActionResult TogglePreferitoAlbum([FromRoute] Guid id)
     {
         var claims = HttpContext.User.Claims;
@@ -71,6 +76,7 @@ public class AlbumController : ControllerBase
         return Ok();
     }
     [HttpPut("ModifyAlbum/{id}")]
+    [Authorization("ADMIN")]
     public ActionResult ModifyAlbum([FromRoute] Guid id, [FromBody] AlbumCreateDto dto)
     {
         services.ModifyAlbum(id, dto);
@@ -78,6 +84,7 @@ public class AlbumController : ControllerBase
     }
 
     [HttpDelete("DeleteAlbum/{id}")]
+    [Authorization("ADMIN")]
     public ActionResult DeleteAlbum([FromRoute] Guid id)
     {
         services.DeleteAlbum(id);

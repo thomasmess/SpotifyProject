@@ -11,7 +11,6 @@ public class UtenteController : ControllerBase
 {
     private readonly ServicesUtente services;
     private readonly AppDbContext context;
-
     public UtenteController(ServicesUtente services, AppDbContext context)
     {
         this.context = context;
@@ -19,7 +18,6 @@ public class UtenteController : ControllerBase
     }
 
     [HttpPost("Login")]
-
     public IActionResult LoginProcedure(UtenteCreateDto dto)
     {
         var token = services.LoginProcedure(dto);
@@ -28,6 +26,7 @@ public class UtenteController : ControllerBase
         else
             return Unauthorized("Credenziali non valide");
     }
+
     [HttpPost("Registrazione")]
     public ActionResult AddUtente([FromBody] UtenteCreateDto dto)
     {
@@ -35,13 +34,6 @@ public class UtenteController : ControllerBase
         if (newutente != null)
             return Ok(newutente);
         else return Unauthorized("Username già usato");
-    }
-
-    [HttpGet("GetUtente")]
-
-    public IActionResult ProfiloUtente()
-    {
-        return Ok("Sono un utente registrato");
     }
 
 }

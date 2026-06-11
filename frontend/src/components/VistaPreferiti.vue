@@ -35,7 +35,7 @@
 </template>
 
 <script setup>
-import { onUnmounted, onMounted, ref } from 'vue';
+import {onMounted, ref } from 'vue';
 const emit = defineEmits(['open','openGenere']);
 const jwt = localStorage.getItem('jwtToken');
 const genere=ref([]);

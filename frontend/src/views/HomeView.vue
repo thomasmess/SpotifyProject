@@ -47,9 +47,3 @@ function Emitbrano(BranoEmit, Open) {
 }
 
 </script>
-
-<style scoped>
-.main h2{
-
-}
-</style>

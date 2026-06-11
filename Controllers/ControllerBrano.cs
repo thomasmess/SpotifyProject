@@ -12,7 +12,7 @@ namespace Spotify.BranoSpoti;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorization]
+
 public class BranoController : ControllerBase
 {
     private readonly ServicesBrano services;
@@ -24,13 +24,15 @@ public class BranoController : ControllerBase
         this.services = services;
     }
     [HttpGet("GetAllBrano")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetAllBrano()
     {
         return Ok(services.GetAllBrano());
     }
     [HttpGet("GetBraniPreferiti")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetBraniPreferiti()
-    {   //Prendo idutente dal claim personalizzato impostato del token 
+    {
         var claims = HttpContext.User.Claims;
         var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
         if (Guid.TryParse(idUtenteValue, out Guid idUtente))
@@ -40,12 +42,14 @@ public class BranoController : ControllerBase
         else return BadRequest();
     }
     [HttpGet("GetBranoByID/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetBranoByID([FromRoute] Guid id)
     {
         var result = services.GetBranoByID(id);
         return Ok(result);
     }
     [HttpGet("GetFileByIdBrano/{id}")]
+    [Authorization("USER", "ADMIN")]
     public IActionResult GetFileByIdBrano([FromRoute] Guid id)
     {
         var fileBytes = services.GetFileByIdBrano(id);
@@ -54,12 +58,14 @@ public class BranoController : ControllerBase
     }
 
     [HttpGet("GetBranoByIdArtista/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetBranoByIdArtista([FromRoute] Guid id)
     {
         var result = services.GetBranoByIdArtista(id);
         return Ok(result);
     }
     [HttpGet("GetBranoByIdAlbum/{id}")]
+    [Authorization("USER", "ADMIN")]
     public ActionResult GetBranoByIdAlbum([FromRoute] Guid id)
     {
         var result = services.GetBranoByIdAlbum(id);
@@ -68,6 +74,7 @@ public class BranoController : ControllerBase
 
 
     [HttpPut("ModifyBrano/{id}")]
+    [Authorization("ADMIN")]
     public ActionResult ModifyBrano([FromRoute] Guid id, [FromBody] BranoCreateDto dto)
     {
         services.ModifyBrano(id, dto);
@@ -75,12 +82,14 @@ public class BranoController : ControllerBase
     }
 
     [HttpPut("UploadOnBrano/{id}")]
+    [Authorization("AMIN")]
     public ActionResult UploadOnBrano([FromForm] UploadBranoDto dto, [FromRoute] Guid id)
     {
         services.UploadOnBrano(dto, id);
         return Ok();
     }
     [HttpPut("TogglePreferitoBrano/{id}")]
+    [Authorization("USER")]
     public IActionResult TogglePreferitoBrano([FromRoute] Guid id)
     {
         var claims = HttpContext.User.Claims;
@@ -93,6 +102,7 @@ public class BranoController : ControllerBase
         else return BadRequest();
     }
     [HttpDelete("DeleteBrano/{id}")]
+    [Authorization("ADMIN")]
     public ActionResult DeleteBrano([FromRoute] Guid id)
     {
         services.DeleteBrano(id);
@@ -100,6 +110,7 @@ public class BranoController : ControllerBase
     }
 
     [HttpPost("AddBrano")]
+    [Authorization("ADMIN")]
     public IActionResult AddBrano([FromForm] BranoCreateDto dto, IFormFile file)
     {
         var result = services.AddBrano(dto, file);

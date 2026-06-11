@@ -17,6 +17,7 @@ public class ServicesUtente
         return new UtenteDto
         {
             id_utente = utente.IdUtente,
+            tipo = utente.Tipo,
             username = utente.Username,
             password = utente.Password
         };
@@ -30,6 +31,7 @@ public class ServicesUtente
             var newutente = new Utente
             {
                 IdUtente = Guid.NewGuid(),
+                Tipo = "USER",
                 Username = dto.username,
                 Password = dto.password
             };
@@ -47,9 +49,10 @@ public class ServicesUtente
         if (user != null)
         {
             List<Claim> claimsList = new List<Claim>(){
-            new Claim(JwtRegisteredClaimNames.Sub, dto.username),//sub 
-            new Claim("IdUserLogged", user.IdUtente.ToString()),//Campi personalizzati
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())//Jti
+            new Claim(JwtRegisteredClaimNames.Sub, dto.username),
+            new Claim("IdUserLogged", user.IdUtente.ToString()),
+            new Claim("UserTypeLogged", user.Tipo.ToString()),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("megustaspotifyapimuchisimomegustaspotifyapimuchisimo"));
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
