@@ -46,12 +46,13 @@ const brani = ref([]);
 const branoSelected = ref([]);
 const album = ref([]);
 const props=defineProps(['id']);
-
+const jwt = localStorage.getItem('jwtToken')
 async function GetArtistaById(){
     const response = await fetch(`/api/Artista/GetArtistiByID/${props.id}`, {
         method: 'GET',
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(response.status === 200 ){
@@ -65,7 +66,8 @@ async function GetBranoByIdArtista() {
       const response = await fetch(`/api/Brano/GetBranoByIdArtista/${props.id}`, {
         method: 'GET',
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(response.status === 200){
@@ -79,7 +81,8 @@ async function GetAlbumByIdArtista() {
         const response = await fetch(`/api/Album/GetAlbumByIdArtista/${props.id}`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(response.status === 200 ){
@@ -94,7 +97,8 @@ async function DeleteArtista() {
     const response = await fetch(`/api/Artista/DeleteArtista/${props.id}`, {
         method: 'DELETE',
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(!response.ok){

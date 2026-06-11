@@ -29,8 +29,12 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Genere> Generes { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    public virtual DbSet<Preferito> Preferitos { get; set; }
 
+    public virtual DbSet<Utente> Utentes { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        //#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
         => optionsBuilder.UseNpgsql("Host=127.0.0.1 ;Port=5432;Database=Spotify;Username=thomasmessina;Password=1234");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -45,9 +49,6 @@ public partial class AppDbContext : DbContext
                 .ValueGeneratedNever()
                 .HasColumnName("id_album");
             entity.Property(e => e.DataUscita).HasColumnName("data_uscita");
-            entity.Property(e => e.Preferito)
-                .HasDefaultValue(false)
-                .HasColumnName("preferito");
             entity.Property(e => e.Tipo)
                 .HasColumnType("character varying")
                 .HasColumnName("tipo");
@@ -141,9 +142,6 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.NomeArtista)
                 .HasColumnType("character varying")
                 .HasColumnName("nome_artista");
-            entity.Property(e => e.Preferito)
-                .HasDefaultValue(false)
-                .HasColumnName("preferito");
         });
 
         modelBuilder.Entity<Brano>(entity =>
@@ -165,9 +163,6 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Lingua)
                 .HasColumnType("character varying")
                 .HasColumnName("lingua");
-            entity.Property(e => e.Preferito)
-                .HasDefaultValue(false)
-                .HasColumnName("preferito");
             entity.Property(e => e.Titolo)
                 .HasColumnType("character varying")
                 .HasColumnName("titolo");
@@ -199,9 +194,62 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.NomeGenere)
                 .HasColumnType("character varying")
                 .HasColumnName("nome_genere");
-            entity.Property(e => e.Preferito)
-                .HasDefaultValue(false)
-                .HasColumnName("preferito");
+        });
+
+        modelBuilder.Entity<Preferito>(entity =>
+        {
+            entity.HasKey(e => e.IdPreferito).HasName("utente_brano_pk");
+
+            entity.ToTable("preferito");
+
+            entity.Property(e => e.IdPreferito)
+                .ValueGeneratedNever()
+                .HasColumnName("id_preferito");
+            entity.Property(e => e.IdAlbum).HasColumnName("id_album");
+            entity.Property(e => e.IdArtista).HasColumnName("id_artista");
+            entity.Property(e => e.IdBrano).HasColumnName("id_brano");
+            entity.Property(e => e.IdGenere).HasColumnName("id_genere");
+            entity.Property(e => e.IdUtente).HasColumnName("id_utente");
+
+            entity.HasOne(d => d.IdAlbumNavigation).WithMany(p => p.Preferitos)
+                .HasForeignKey(d => d.IdAlbum)
+                .HasConstraintName("preferito_album_fk");
+
+            entity.HasOne(d => d.IdArtistaNavigation).WithMany(p => p.Preferitos)
+                .HasForeignKey(d => d.IdArtista)
+                .HasConstraintName("preferito_artisti_fk");
+
+            entity.HasOne(d => d.IdBranoNavigation).WithMany(p => p.Preferitos)
+                .HasForeignKey(d => d.IdBrano)
+                .HasConstraintName("preferito_brano_fk");
+
+            entity.HasOne(d => d.IdGenereNavigation).WithMany(p => p.Preferitos)
+                .HasForeignKey(d => d.IdGenere)
+                .HasConstraintName("preferito_genere_fk");
+
+            entity.HasOne(d => d.IdUtenteNavigation).WithMany(p => p.Preferitos)
+                .HasForeignKey(d => d.IdUtente)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("preferito_utente_fk");
+        });
+
+        modelBuilder.Entity<Utente>(entity =>
+        {
+            entity.HasKey(e => e.IdUtente).HasName("utente_pk");
+
+            entity.ToTable("utente");
+
+            entity.HasIndex(e => e.Username, "utente_unique").IsUnique();
+
+            entity.Property(e => e.IdUtente)
+                .ValueGeneratedNever()
+                .HasColumnName("id_utente");
+            entity.Property(e => e.Password)
+                .HasColumnType("character varying")
+                .HasColumnName("password");
+            entity.Property(e => e.Username)
+                .HasColumnType("character varying")
+                .HasColumnName("username");
         });
 
         OnModelCreatingPartial(modelBuilder);

@@ -76,11 +76,13 @@ const AlbumIdBrano=ref([]);
 
 
 async function ModifyAlbum() {
+    const jwt = localStorage.getItem('jwtToken'); 
     const response = await fetch(`/api/Album/ModifyAlbum/${props.album.id_album}`, {
         method: 'PUT',  
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         },
         body: JSON.stringify({
             titolo: TitoloAlbum.value,

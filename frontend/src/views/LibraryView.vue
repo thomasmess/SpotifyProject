@@ -3,7 +3,7 @@
 <template>
   <main>
     <h2>📚 La tua libreria</h2>
-    <Vista :preferbool="false"
+    <Vista 
     @open="(BranoEmit, Open) => Emitbrano(BranoEmit, Open)"
     @openGenere="(GenereEmit, OpenGenere) => Emitgenere(GenereEmit, OpenGenere)"
     />

@@ -27,6 +27,9 @@ public class ServicesAlbum
 
     public AlbumDto Get(Album album)
     {
+        if (album == null)
+            throw new ArgumentNullException(nameof(album));
+
         var artisti = album.AlbumArtista.Select(aa => servicesArtista.Get(aa.IdArtistaNavigation)).ToList();
         var generi = album.AlbumGeneres.Where(aa => aa.IdGenereNavigation != null).Select(aa => servicesGenere.Get(aa.IdGenereNavigation)).ToList();
         var brani = album.Branos.Select(b => servicesBrano.GetBranoByID(b.IdBrano)).ToList();
@@ -34,7 +37,6 @@ public class ServicesAlbum
         {
             id_album = album.IdAlbum,
             titolo = album.Titolo ?? "",
-            preferito = album.Preferito ?? false,
             data_uscita = album.DataUscita ?? null,
             tipo = album.Tipo ?? "",
             artista = artisti,
@@ -42,24 +44,31 @@ public class ServicesAlbum
             brano = brani
         };
     }
-    public List<AlbumDto> GetAllAlbum(Boolean Prefer)
+    public List<AlbumDto> GetAllAlbum()
     {
-
         var result = context.Albums
         .Include(a => a.AlbumArtista)
         .ThenInclude(a => a.IdArtistaNavigation)
         .Include(a => a.AlbumGeneres)
         .ThenInclude(a => a.IdGenereNavigation)
         .Include(a => a.Branos)
-        .AsQueryable();
-        if (Prefer == true)
-            result = result.Where(a => a.Preferito == true);
-        return result
         .ToList()
-        .Select(album => Get(album))
+        .Select(album => Get(album!))
         .ToList();
-
+        return result;
     }
+
+    public List<AlbumDto> GetAlbumPreferiti(Guid idUtente)
+    {
+        var result = context.Preferitos
+        .Where(p => p.IdUtente == idUtente && p.IdAlbum != null)
+        .Select(p => p.IdAlbumNavigation)
+        .ToList()
+        .Select(a => Get(a!))
+        .ToList();
+        return result;
+    }
+
     public List<AlbumDto> GetAlbumByIdArtista(Guid id)
     {
         var album = context.Albums
@@ -70,7 +79,8 @@ public class ServicesAlbum
         .Include(a => a.Branos)
         .Where(a => a.AlbumArtista.Any(aa => aa.IdArtista == id))
         .ToList()
-        .Select(album => Get(album))
+        .Where(a => a != null)
+        .Select(album => Get(album!))
         .ToList();
         if (album == null)
         {
@@ -131,14 +141,27 @@ public class ServicesAlbum
         context.SaveChanges();
         return GetAlbumByID(newalbum.IdAlbum);
     }
-    public void TogglePreferitoAlbum(Guid id)
+    public void TogglePreferitoAlbum(Guid id, Guid idUtente)
     {
-        var existingAlbum = context.Albums.Find(id);
-        if (existingAlbum != null)
+        var existed = context.Preferitos
+            .FirstOrDefault(p => p.IdUtente == idUtente && p.IdAlbum == id);
+
+        if (existed != null)
         {
-            existingAlbum.Preferito = !existingAlbum.Preferito;
-            context.SaveChanges();
+            context.Preferitos.Remove(existed);
         }
+        else
+        {
+            var newpreferito = new Preferito
+            {
+                IdPreferito = Guid.NewGuid(),
+                IdUtente = idUtente,
+                IdAlbum = id
+            };
+            context.Preferitos.Add(newpreferito);
+        }
+
+        context.SaveChanges();
     }
     public void ModifyAlbum(Guid id, AlbumCreateDto dto)
     {

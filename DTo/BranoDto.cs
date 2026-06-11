@@ -7,7 +7,6 @@ public class BranoDto
     public int durata { get; set; }
     public string lingua { get; set; } = string.Empty;
     public int traccia_numero { get; set; }
-    public Boolean? preferito { get; set; }
     public string? file_path { get; set; }
     public ArtistaDto artista { get; set; } = null!;
     public GenereDto? genere { get; set; }

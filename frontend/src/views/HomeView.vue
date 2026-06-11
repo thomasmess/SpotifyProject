@@ -2,8 +2,7 @@
 <template>
   <main>
     <h2>📚 La tua libreria</h2>
-    <Vista 
-    :preferbool="true"
+    <VistaPreferiti
     @open="(BranoEmit, Open) => Emitbrano(BranoEmit, Open)"
     @openGenere="(GenereEmit, OpenGenere) => Emitgenere(GenereEmit, OpenGenere)"
     />
@@ -21,9 +20,9 @@
 
 <script setup>
 import { ref } from 'vue'
-import Vista from '../components/Vista.vue'
 import OpenBrano from '../components/OpenBrano.vue'
 import OpenGenere from '../components/OpenGenere.vue'
+import VistaPreferiti from '@/components/VistaPreferiti.vue';
 
 const OpenBools = ref(false);
 const OpenGenereBools = ref(false);

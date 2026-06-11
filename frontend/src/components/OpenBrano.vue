@@ -42,7 +42,7 @@ const UploadBools = ref(false);
 const PlayErrorbool = ref(false);
 const DownloadErrorBools = ref(false);
 const emit = defineEmits(['close']);
-
+const jwt = localStorage.getItem('jwtToken'); 
 
 const props = defineProps({
     brano: Object,
@@ -60,7 +60,8 @@ async function PlayBrano() {
     const response = await fetch(`/api/Brano/GetFileByIdBrano/${props.brano.id_brano}`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         },
     });
 
@@ -79,7 +80,8 @@ async function DownloadBrano() {
     const response = await fetch(`/api/Brano/GetFileByIdBrano/${props.brano.id_brano}`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
     });
     if (!response.ok) {
@@ -102,7 +104,8 @@ async function DeleteBrano() {
     const response = await fetch(`api/Brano/DeleteBrano/${props.brano.id_brano}`,{
         method: 'DELETE',
         headers:{
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         },
     });
        if (response.ok) {

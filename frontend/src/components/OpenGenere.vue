@@ -1,7 +1,7 @@
 <template>
   <div class="open-genere-card">
         <div class="header-row-genere">
-            <h4>🎵  Genere </h4>
+            <h4>🎸 Genere </h4>
             <img class="closebutton" @click="emit('close', false)" src="../assets/x-mark-16.png" width="15">
         </div>
          <div class="button-row">
@@ -25,12 +25,13 @@ const props = defineProps({
   genere: Object
 });
 const ModifyBools = ref(false);
-
+const jwt = localStorage.getItem('jwtToken'); 
 async function DeleteGenere() {
     const response = await fetch(`/api/Genere/DeleteGeneri/${props.genere.id_genere}`, {
         method: 'DELETE',
           headers:{
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         },
     });
     if (response.ok) {
@@ -61,37 +62,31 @@ async function DeleteGenere() {
 .button-row {
     display: flex;
     justify-content: center;
+    margin-top: 10px;
     gap: 10px;
     margin-bottom: 15px;
 }
 
 .open-genere-card{
-    width: 300px;
+    width: 200px;
     height: 20%;
     max-width: 100%; 
-    flex: 1; 
     border: 1px solid var(--text-dim);
     background: linear-gradient(#1c482b, #000000);
     padding: 20px;
     border-radius: 10px;
-    overflow-y: scroll;
     color: white;
     box-sizing: border-box;
 }
-.open-genere-card::-webkit-scrollbar {
-
-    width: 4px;
-    height: 4px;
-    background :var(--bg-hoverlite);
-    color: white;
-}
-.open-genere-card::-webkit-scrollbar-thumb {
-    background: var(--text-dim);
-    border-radius: 20px;
+.open-genere-card p {
+    font-size: 20px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
 }
 .header-row-genere {
     display: flex;
     justify-content: space-between;
+    font-size: 22px;
     width: 100%;
     align-items: center;
 }
