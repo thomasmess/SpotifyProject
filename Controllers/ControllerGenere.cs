@@ -4,12 +4,15 @@ using Microsoft.Identity.Client;
 using Spotify.Models;
 using Spotify.DTo;
 using Spotify.DToCreate;
+using Spotify.Filters;
 namespace Spotify.GenereSpoti;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorization]
 public class GenereController : ControllerBase
 {
+
     private readonly ServicesGenere services;
     private readonly AppDbContext context;
 
@@ -18,11 +21,22 @@ public class GenereController : ControllerBase
         this.context = context;
         this.services = services;
     }
-    [HttpGet("GetAllGeneri")]
-    public ActionResult GetAllGeneri([FromQuery] bool Prefer)
-    {
-        return Ok(services.GetAllGeneri(Prefer));
 
+    [HttpGet("GetAllGeneri")]
+    public ActionResult GetAllGeneri()
+    {
+        return Ok(services.GetAllGeneri());
+    }
+    [HttpGet("GetGeneriPreferiti")]
+    public ActionResult GetGeneriPreferiti()
+    {   //Prendo idutente dal claim personalizzato impostato del token 
+        var claims = HttpContext.User.Claims;
+        var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
+        if (Guid.TryParse(idUtenteValue, out Guid idUtente))
+        {
+            return Ok(services.GetGeneriPreferiti(idUtente));
+        }
+        else return BadRequest();
     }
 
     [HttpGet("GetGenereById/{id}")]
@@ -49,8 +63,16 @@ public class GenereController : ControllerBase
     [HttpPut("TogglePreferitoGenere/{id}")]
     public IActionResult TogglePreferitoGenere([FromRoute] Guid id)
     {
-        services.TogglePreferitoGenere(id);
-        return Ok();
+        var claims = HttpContext.User.Claims;
+        var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
+        if (Guid.TryParse(idUtenteValue, out Guid idUtente))
+        {
+            services.TogglePreferitoGenere(id, idUtente);
+            return Ok(); ;
+        }
+        else return BadRequest();
+
+
     }
 
     [HttpPut("ModifyGenere/{id}")]

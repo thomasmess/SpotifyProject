@@ -29,24 +29,36 @@ public class ServicesBrano
             lingua = brano.Lingua ?? "",
             traccia_numero = brano.TracciaNumero ?? 0,
             file_path = brano.Filepath ?? null,
-            preferito = brano.Preferito ?? false,
             artista = servicesArtista.Get(brano.IdArtistaNavigation),
             genere = brano.IdGenereNavigation != null ? servicesGenere.Get(brano.IdGenereNavigation) : null
         };
     }
-    public List<BranoDto> GetAllBrano(bool prefer)
+    public List<BranoDto> GetAllBrano()
     {
         var query = context.Branos
         .Include(a => a.IdArtistaNavigation)
         .Include(a => a.IdGenereNavigation)
-        .AsQueryable();
-        if (prefer)
-            query = query.Where(a => a.Preferito == true);
+        .ToList()
+        .Select(brano => Get(brano))
+        .ToList();
+        return query;
+    }
 
-        return query
-            .ToList()
-            .Select(brano => Get(brano))
-            .ToList();
+    public List<BranoDto> GetBraniPreferiti(Guid idUtente)
+    {
+        var result = context.Preferitos
+          .Where(b => b.IdUtente == idUtente && b.IdBrano != null)
+          .Include(b => b.IdBranoNavigation)
+          .ThenInclude(b => b != null ? b.IdArtistaNavigation : null)
+          .Include(b => b.IdBranoNavigation)
+          .ThenInclude(b => b != null ? b.IdGenereNavigation : null)
+          .Where(b => b.IdBranoNavigation != null)
+          .Select(b => b.IdBranoNavigation!)
+          .ToList()
+          .Select(b => Get(b))
+          .ToList();
+
+        return result;
     }
     public List<BranoDto> GetBranoByIdArtista(Guid id)
     {
@@ -81,7 +93,6 @@ public class ServicesBrano
 
     }
     public BranoDto GetBranoByID(Guid id)
-
     {
         var brano = context.Branos
         .Include(b => b.IdArtistaNavigation)
@@ -142,10 +153,7 @@ public class ServicesBrano
                 throw new Exception("File mancante");
             }
             string folder = Path.Combine(Directory.GetCurrentDirectory(), "MusicFiles");
-
-            if (!Directory.Exists(folder))
-                Directory.CreateDirectory(folder);
-
+            Directory.CreateDirectory(folder);
             string extension = Path.GetExtension(dto.File.FileName);
             string fileName = $"{id}{extension}";
             string fullPath = Path.Combine(folder, fileName);
@@ -162,14 +170,26 @@ public class ServicesBrano
             else throw new Exception("File già esistente");
         }
     }
-    public void TogglePreferito(Guid id)
+    public void TogglePreferitoBrano(Guid id, Guid idUtente)
     {
-        var existingBrano = context.Branos.Find(id);
-        if (existingBrano != null)
+        var existed = context.Preferitos
+           .FirstOrDefault(p => p.IdUtente == idUtente && p.IdBrano == id);
+
+        if (existed != null)
         {
-            existingBrano.Preferito = !existingBrano.Preferito;
-            context.SaveChanges();
+            context.Preferitos.Remove(existed);
         }
+        else
+        {
+            var newpreferito = new Preferito
+            {
+                IdPreferito = Guid.NewGuid(),
+                IdUtente = idUtente,
+                IdBrano = id
+            };
+            context.Preferitos.Add(newpreferito);
+        }
+        context.SaveChanges();
     }
     public void DeleteBrano(Guid id)
     {
@@ -190,6 +210,7 @@ public class ServicesBrano
         var id = Guid.NewGuid();
 
         string folder = Path.Combine(Directory.GetCurrentDirectory(), "MusicFiles");
+        Directory.CreateDirectory(folder);//se non esiste la cartella la creo
         string extension = Path.GetExtension(file.FileName);
         string fileName = $"{id}{extension}";
         string fullPath = Path.Combine(folder, fileName);

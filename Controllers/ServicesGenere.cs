@@ -19,8 +19,7 @@ public class ServicesGenere
         return new GenereDto
         {
             id_genere = genere.IdGenere,
-            nome_genere = genere.NomeGenere ?? "",
-            preferito = genere.Preferito ?? false
+            nome_genere = genere.NomeGenere ?? ""
         };
     }
     public Genere AddGenere(GenereCreateDto genere)
@@ -34,22 +33,45 @@ public class ServicesGenere
         context.SaveChanges();
         return newgenere;
     }
-    public List<GenereDto> GetAllGeneri(bool Prefer)
+    public List<GenereDto> GetAllGeneri()
     {
-        var result = context.Generes.AsQueryable();
-        if (Prefer == true)
-            result = result.Where(a => a.Preferito == true);
-        return result.ToList()
+        var result = context.Generes
+        .ToList()
         .Select(g => Get(g)).ToList();
+        return result;
     }
-    public void TogglePreferitoGenere(Guid id)
+    public List<GenereDto> GetGeneriPreferiti(Guid idUtente)
     {
-        var existingGenere = context.Generes.Find(id);
-        if (existingGenere != null)
+        var result = context.Preferitos
+            .Where(p => p.IdUtente == idUtente && p.IdGenere != null)
+            .Select(p => p.IdGenereNavigation)
+            .ToList()
+            .Select(g => Get(g!))
+            .ToList();
+
+        return result;
+    }
+    public void TogglePreferitoGenere(Guid id, Guid idUtente)
+    {
+        var existed = context.Preferitos
+            .FirstOrDefault(p => p.IdUtente == idUtente && p.IdGenere == id);
+
+        if (existed != null)
         {
-            existingGenere.Preferito = !existingGenere.Preferito;
-            context.SaveChanges();
+            context.Preferitos.Remove(existed);
         }
+        else
+        {
+            var newpreferito = new Preferito
+            {
+                IdPreferito = Guid.NewGuid(),
+                IdUtente = idUtente,
+                IdGenere = id
+            };
+            context.Preferitos.Add(newpreferito);
+        }
+
+        context.SaveChanges();
     }
     public void ModifyGenere(Guid id, GenereCreateDto dto)
     {

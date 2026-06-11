@@ -1,4 +1,5 @@
 @import './base.css';
+
 :root {
     --bg-black: #000000;
     --bg-dark: #121212;
@@ -18,8 +19,9 @@
     text-decoration: none;
     font-family: 'Roboto', sans-serif; 
 }
+
 body { 
-    background-color: var(--bg-black); 
+    background: linear-gradient(135deg, #000000 0%,  #0b6623 30%,  #1db954 50%,  #0b6623 70%,  #000000 100%);
     color: white; 
     height: 100vh; 
 }
@@ -47,13 +49,12 @@ audio::-webkit-media-controls-panel {
 }
 
 .sidebar { 
-   
     position: relative;
     background: linear-gradient(#1c482b, #000000);
     border-radius: 25px;
     padding: 24px;
     display: flex;
-    height: 960px;
+    height: 940px;
     flex-direction: column;
 }
 .createmenu{
@@ -418,42 +419,26 @@ audio::-webkit-media-controls-panel {
     gap: 5px;
 }
 
-
-
 .open-card h4 {
-   
     margin-top:20px;
     font-size: 32px;
     margin-bottom: 20px;
 }
 .open-card{
     width: 400px;
-    height: 100%;
-    max-width: 100%; 
+    height: 940px;
     flex: 1; 
     border: 1px solid var(--text-dim);
     background: linear-gradient(#1c482b, #000000);
     padding: 20px;
     border-radius: 10px;
-    overflow-y: scroll;
     color: white;
     box-sizing: border-box;
 }
 .open-card p {
-    font-size: 14px;
+    font-size: 20px;
     color: var(--text-dim);
     margin-bottom: 10px;
 }
 
 
-.open-card::-webkit-scrollbar {
-
-    width: 4px;
-    height: 4px;
-    background :var(--bg-hoverlite);
-    color: white;
-}
-.open-card::-webkit-scrollbar-thumb {
-    background: var(--text-dim);
-    border-radius: 20px;
-}

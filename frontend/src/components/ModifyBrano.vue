@@ -57,11 +57,13 @@ const artista = ref([]);
 const genere = ref([]);
 
 async function ModifyBrano() {
+    const jwt = localStorage.getItem('jwtToken'); 
     const response = await fetch(`api/Brano/ModifyBrano/${props.brano.id_brano}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         },
         body: JSON.stringify({
             titolo_brano: TitoloBrano.value,

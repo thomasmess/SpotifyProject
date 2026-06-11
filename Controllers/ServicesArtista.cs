@@ -1,8 +1,7 @@
-using Microsoft.AspNetCore.Http.HttpResults;
+
 using Spotify.Models;
 using Spotify.DToCreate;
 using Spotify.DTo;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -23,19 +22,28 @@ public class ServicesArtista
             id_artista = artisti.IdArtista,
             nome_artista = artisti.NomeArtista,
             data_nascita = artisti.DataNascita ?? null,
-            nazionalita = artisti.Nazionalita ?? "",
-            preferito = artisti.Preferito ?? false
+            nazionalita = artisti.Nazionalita ?? ""
+
         };
     }
-    public List<ArtistaDto> GetAllArtisti(bool Prefer)
+    public List<ArtistaDto> GetAllArtisti()
     {
-        var result = context.Artistis.AsQueryable();// AsQueryable serve a costruire la query in modo dinamico, quindi posso aggiungere condizioni come ad esempio il filtro per preferiti senza dover caricare prima tutti gli artisti in memoria
-        if (Prefer == true)
-            result = result.Where(a => a.Preferito == true);
-        return result
+        var result = context.Artistis
         .ToList()
         .Select(artista => Get(artista))
         .ToList();
+        return result;
+    }
+
+    public List<ArtistaDto> GetArtistiPreferiti(Guid idUtente)
+    {
+        var result = context.Preferitos
+        .Where(p => p.IdUtente == idUtente && p.IdArtista != null)
+        .Select(p => p.IdArtistaNavigation)
+        .ToList()
+        .Select(a => Get(a!))
+        .ToList();
+        return result;
     }
     public List<ArtistaDto> GetArtistaByIdAlbum(Guid id)
     {
@@ -76,14 +84,26 @@ public class ServicesArtista
         context.SaveChanges();
         return newartista;
     }
-    public void TogglePreferitoArtista(Guid id)
+    public void TogglePreferitoArtista(Guid id, Guid idUtente)
     {
-        var existingArtista = context.Artistis.Find(id);
-        if (existingArtista != null)
+        var existed = context.Preferitos
+             .FirstOrDefault(p => p.IdUtente == idUtente && p.IdArtista == id);
+
+        if (existed != null)
         {
-            existingArtista.Preferito = !existingArtista.Preferito;
-            context.SaveChanges();
+            context.Preferitos.Remove(existed);
         }
+        else
+        {
+            var newpreferito = new Preferito
+            {
+                IdPreferito = Guid.NewGuid(),
+                IdUtente = idUtente,
+                IdArtista = id
+            };
+            context.Preferitos.Add(newpreferito);
+        }
+        context.SaveChanges();
     }
     public void ModifyArtista(Guid id, ArtistaCreateDto dto)
     {

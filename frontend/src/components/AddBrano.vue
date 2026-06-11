@@ -71,7 +71,7 @@ const gestisciCaricamento = (event) => {
 };
 
 async function AddBrano() {
-
+    const jwt = localStorage.getItem('jwtToken'); 
     const formData = new FormData();
     formData.append('titolo_brano', TitoloBrano.value);
     formData.append('durata', Durata.value);
@@ -87,6 +87,9 @@ async function AddBrano() {
     
     const response = await fetch('/api/Brano/AddBrano', {
         method: 'POST',
+           headers: {
+            'Authorization': `Bearer ${jwt}`
+           },
         body: formData 
     });
     if (response.ok) {

@@ -60,7 +60,7 @@ const branoSelected=ref([]);
 const artista=ref([]);
 const genere=ref([]);
 const props=defineProps(['id']);
-
+const jwt = localStorage.getItem('jwtToken')
 async function DeleteAlbum() {
     const response = await fetch(`/api/Album/DeleteAlbum/${props.id}`,{
         method: 'DELETE',
@@ -77,7 +77,8 @@ async function GetAlbumById(){
     const response = await fetch(`/api/Album/GetAlbumByID/${props.id}`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(response.status === 200){
@@ -91,7 +92,8 @@ async function GetBranoByIdAlbum() {
       const response = await fetch(`/api/Brano/GetBranoByIdAlbum/${props.id}`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(response.status === 200){
@@ -105,7 +107,8 @@ async function GetArtistiByIdAlbum() {
       const response = await fetch(`/api/Artista/GetArtistiByIdAlbum/${props.id}`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(response.status === 200 ){
@@ -120,7 +123,8 @@ async function GetGenereByIdAlbum() {
       const response = await fetch(`/api/Genere/GetGenereByIdAlbum/${props.id}`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         }
       });
       if(response.status === 200 ){

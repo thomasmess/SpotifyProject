@@ -17,6 +17,7 @@ const emit = defineEmits(['close']);
 const props = defineProps({
     brano: Object
 });
+const jwt = localStorage.getItem('jwtToken')
 const File=ref(null);
 const gestisciCaricamento = (event) => {
   const target = event.target;
@@ -31,6 +32,9 @@ async function UploadOnBrano() {
     } 
     else throw new Exeption("File audio mancante!");
     const response = await fetch(`api/Brano/UploadOnBrano/${props.brano.id_brano}`,{
+        headers:{
+            'Authorization': `Bearer ${jwt}`
+        },
         method: 'PUT',
         body: formData 
     });

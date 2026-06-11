@@ -19,11 +19,13 @@ const props = defineProps({
 });
 const NomeGenere = ref(props.genere.nome_genere);
 async function ModifyGenere() {
+    const jwt = localStorage.getItem('jwtToken'); 
     const response = await fetch(`/api/Genere/ModifyGenere/${props.genere.id_genere}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${jwt}`
         },
         body: JSON.stringify({      
             nome_genere: NomeGenere.value,

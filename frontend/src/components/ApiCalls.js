@@ -1,13 +1,14 @@
+ const jwt = localStorage.getItem('jwtToken');
 
-async function GetAllArtisti(Prefer) {
-
-    const response = await fetch(`/api/Artista/GetAllArtisti?Prefer=${Prefer}`, {
+async function GetAllArtisti() {
+   
+    const response = await fetch(`/api/Artista/GetAllArtisti`, {
         method: 'GET',
         headers: {
+            'Authorization': `Bearer ${jwt}`,
             'Accept': 'application/json'
         }
     });
-
     if (response.status==200) {
         return await response.json();
     } else {
@@ -15,10 +16,12 @@ async function GetAllArtisti(Prefer) {
         return [];
     }
 }
-async function GetAllAlbum(Prefer) {
-    const response = await fetch(`/api/Album/GetAllAlbum?Prefer=${Prefer}`, {
+async function GetAllAlbum() {
+  
+    const response = await fetch(`/api/Album/GetAllAlbum`, {
         method: 'GET',
         headers: {
+            'Authorization': `Bearer ${jwt}`,
             'Accept': 'application/json'
         }
     });
@@ -30,10 +33,12 @@ async function GetAllAlbum(Prefer) {
         return [];
     }
 }   
-async function GetAllBrano(Prefer) {
-    const response = await fetch(`/api/Brano/GetAllBrano?Prefer=${Prefer}`, {
+async function GetAllBrano() {
+   
+    const response = await fetch(`/api/Brano/GetAllBrano`, {
         method: 'GET',
         headers: {
+            'Authorization': `Bearer ${jwt}`,
             'Accept': 'application/json'
         }
                 });
@@ -44,11 +49,12 @@ async function GetAllBrano(Prefer) {
                     return [];
                 }
 }  
-async function GetAllGeneri(Prefer) {
-
-        const response = await fetch(`/api/Genere/GetAllGeneri?Prefer=${Prefer}`, {
+async function GetAllGeneri() {
+   
+        const response = await fetch(`/api/Genere/GetAllGeneri`, {
             method: 'GET',
             headers: {
+                'Authorization': `Bearer ${jwt}`,
                 'Accept': 'application/json'
             }
         });

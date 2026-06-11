@@ -21,8 +21,6 @@ public partial class Brano
 
     public Guid? IdAlbum { get; set; }
 
-    public bool? Preferito { get; set; }
-
     public string? Filepath { get; set; }
 
     public virtual Album? IdAlbumNavigation { get; set; }
@@ -30,4 +28,6 @@ public partial class Brano
     public virtual Artisti IdArtistaNavigation { get; set; } = null!;
 
     public virtual Genere? IdGenereNavigation { get; set; }
+
+    public virtual ICollection<Preferito> Preferitos { get; set; } = new List<Preferito>();
 }

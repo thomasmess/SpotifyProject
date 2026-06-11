@@ -6,12 +6,13 @@ using Spotify.Models;
 using Spotify.DTo;
 using Spotify.DToCreate;
 using Spotify.BranoSpotiSpoti;
-
+using Spotify.Filters;
 namespace Spotify.BranoSpoti;
 
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorization]
 public class BranoController : ControllerBase
 {
     private readonly ServicesBrano services;
@@ -23,11 +24,21 @@ public class BranoController : ControllerBase
         this.services = services;
     }
     [HttpGet("GetAllBrano")]
-    public ActionResult GetAllBrano([FromQuery] bool Prefer)
+    public ActionResult GetAllBrano()
     {
-        return Ok(services.GetAllBrano(Prefer));
+        return Ok(services.GetAllBrano());
     }
-
+    [HttpGet("GetBraniPreferiti")]
+    public ActionResult GetBraniPreferiti()
+    {   //Prendo idutente dal claim personalizzato impostato del token 
+        var claims = HttpContext.User.Claims;
+        var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
+        if (Guid.TryParse(idUtenteValue, out Guid idUtente))
+        {
+            return Ok(services.GetBraniPreferiti(idUtente));
+        }
+        else return BadRequest();
+    }
     [HttpGet("GetBranoByID/{id}")]
     public ActionResult GetBranoByID([FromRoute] Guid id)
     {
@@ -69,11 +80,17 @@ public class BranoController : ControllerBase
         services.UploadOnBrano(dto, id);
         return Ok();
     }
-    [HttpPut("TogglePreferito/{id}")]
-    public IActionResult TogglePreferito([FromRoute] Guid id)
+    [HttpPut("TogglePreferitoBrano/{id}")]
+    public IActionResult TogglePreferitoBrano([FromRoute] Guid id)
     {
-        services.TogglePreferito(id);
-        return Ok();
+        var claims = HttpContext.User.Claims;
+        var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
+        if (Guid.TryParse(idUtenteValue, out Guid idUtente))
+        {
+            services.TogglePreferitoBrano(id, idUtente);
+            return Ok(); ;
+        }
+        else return BadRequest();
     }
     [HttpDelete("DeleteBrano/{id}")]
     public ActionResult DeleteBrano([FromRoute] Guid id)

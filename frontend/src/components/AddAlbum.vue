@@ -74,9 +74,11 @@ const AlbumIdGenere=ref([]);
 const AlbumIdBrano=ref([]);
 
 async function AddAlbum() {
+    const jwt = localStorage.getItem('jwtToken'); 
     const response = await fetch('/api/Album/AddAlbum', {
         method: 'POST',
         headers: {
+            'Authorization': `Bearer ${jwt}`,
             'Content-Type': 'application/json',
             'Accept': 'application/json'
         },

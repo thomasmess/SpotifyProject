@@ -4,10 +4,12 @@ using Microsoft.Identity.Client;
 using Spotify.Models;
 using Spotify.DTo;
 using Spotify.DToCreate;
+using Spotify.Filters;
 namespace Spotify.AlbumSpoti;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorization]
 public class AlbumController : ControllerBase
 {
     private readonly ServicesAlbum services;
@@ -19,11 +21,22 @@ public class AlbumController : ControllerBase
         this.services = services;
     }
     [HttpGet("GetAllAlbum")]
-    public ActionResult GetAllAlbum([FromQuery] bool Prefer)
+    public ActionResult GetAllAlbum()
     {
-        return Ok(services.GetAllAlbum(Prefer));
+        return Ok(services.GetAllAlbum());
     }
+    [HttpGet("GetAlbumPreferiti")]
 
+    public ActionResult GetAlbumPreferiti()
+    {
+        var claims = HttpContext.User.Claims;
+        var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
+        if (Guid.TryParse(idUtenteValue, out Guid idUtente))
+        {
+            return Ok(services.GetAlbumPreferiti(idUtente));
+        }
+        else return BadRequest();
+    }
 
     [HttpGet("GetAlbumByID/{id}")]
     public ActionResult GetAlbumByID([FromRoute] Guid id)
@@ -48,7 +61,13 @@ public class AlbumController : ControllerBase
     [HttpPut("TogglePreferitoAlbum/{id}")]
     public IActionResult TogglePreferitoAlbum([FromRoute] Guid id)
     {
-        services.TogglePreferitoAlbum(id);
+        var claims = HttpContext.User.Claims;
+        var idUtenteValue = claims.FirstOrDefault(c => c.Type == "IdUserLogged")?.Value;
+        if (!Guid.TryParse(idUtenteValue, out Guid idUtente))
+        {
+            return BadRequest("Invalid or missing user ID claim.");
+        }
+        services.TogglePreferitoAlbum(id, idUtente);
         return Ok();
     }
     [HttpPut("ModifyAlbum/{id}")]
