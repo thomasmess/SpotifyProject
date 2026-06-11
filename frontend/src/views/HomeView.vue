@@ -1,7 +1,8 @@
 
 <template>
   <main>
-    <h2>📚 La tua libreria</h2>
+    <h2>🏠 Home</h2>
+    <h1>I Tuoi Preferiti:</h1>
     <VistaPreferiti
     @open="(BranoEmit, Open) => Emitbrano(BranoEmit, Open)"
     @openGenere="(GenereEmit, OpenGenere) => Emitgenere(GenereEmit, OpenGenere)"
@@ -46,3 +47,9 @@ function Emitbrano(BranoEmit, Open) {
 }
 
 </script>
+
+<style scoped>
+.main h2{
+
+}
+</style>

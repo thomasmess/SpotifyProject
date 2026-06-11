@@ -1,5 +1,5 @@
 <template>
-  
+  <div v-if="TokenValid === false">
     <div v-if="LoginBool === true" class="register-container">
      <div  class="register-card">
       <div class="header-row">
@@ -62,14 +62,33 @@
       </form>
     </div>
   </div>
+  </div>
 </template>
 
 <script setup>
-import{ref} from 'vue'
+import{ref,onMounted} from 'vue'
+import { jwtDecode } from "jwt-decode";//libreria per decodificare jwt
 const Username = ref("");
 const Password = ref("");
 const LoginBool = ref (true);
+const TokenValid = ref(false);
 const emit = defineEmits(['success']);
+
+async function TokenCheck(){
+    const jwt = localStorage.getItem('jwtToken');
+    if (!jwt) return true;
+    const decoded = jwtDecode(jwt);
+    const expirationTime = decoded.exp;
+    const expirationDate = new Date(expirationTime * 1000);
+    if (expirationDate < new Date()) {
+            console.warn("Token scaduto!");
+            return TokenValid.value = false;
+        }
+        else{
+          emit('success', true);
+         return TokenValid.value = true;
+        }
+}
 async function AddUtente () {
     const response = await fetch('/api/Utente/Registrazione',{
         method: 'POST',
@@ -109,8 +128,11 @@ async function Login() {
     else console.error('Error: ' + response.status);
     Username.value="";
     Password.value="";
-}
 
+}
+onMounted(() => {
+  TokenCheck();
+});
 </script>
 
 <style scoped>

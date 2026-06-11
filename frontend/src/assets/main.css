@@ -378,6 +378,12 @@ audio::-webkit-media-controls-panel {
     font-size: 36px;
     margin-bottom: 20px;
 }
+.main-content h1{
+    display: flex;
+    justify-content: left;
+    font-size: 25px;
+    margin-bottom: 20px;
+}
 .card-list{
     display: flex;
     flex-wrap: wrap;
