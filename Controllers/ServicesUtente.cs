@@ -4,7 +4,8 @@ using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Microsoft.AspNetCore.Identity;
+
+namespace Spotify.UtenteSpoti;
 
 public class ServicesUtente
 {
@@ -32,16 +33,13 @@ public class ServicesUtente
              .FirstOrDefault(a => a.Username == dto.username);
         if (user == null)
         {
-            string? secretKey = configuration["Jwt:Key"];
-            if (String.IsNullOrEmpty(secretKey))
-                throw new NullReferenceException();
-            var passwordHasher = new PasswordHasher<string>();
+            var passwordHasher = BCrypt.Net.BCrypt.EnhancedHashPassword(dto.password);
             var newutente = new Utente
             {
                 IdUtente = Guid.NewGuid(),
                 Tipo = "USER",
                 Username = dto.username,
-                Password = passwordHasher.HashPassword(secretKey, dto.password)
+                Password = passwordHasher
             };
 
             context.Utentes.Add(newutente);
@@ -58,13 +56,9 @@ public class ServicesUtente
 
         if (user == null)
             throw new Exception("Utente non trovato");
-        var passwordHasher = new PasswordHasher<string>();
-        string? secretKey = configuration["Jwt:Key"];
-        if (String.IsNullOrEmpty(secretKey))
-            throw new NullReferenceException();
 
-        var risultato = passwordHasher.VerifyHashedPassword(secretKey, user.Password, dto.password);
-        if (risultato == PasswordVerificationResult.Success)
+        var risultato = BCrypt.Net.BCrypt.EnhancedVerify(dto.password, user.Password);
+        if (risultato)
         {
             string? accessToken = CreateAccessToken(user);
             string? refreshToken = CreateRefreshToken(user.IdUtente);

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Spotify.Models;
+using Spotify.UtenteSpoti;
 using Spotify.GenereSpoti;
 using Spotify.ArtistaSpoti;
 using Spotify.AlbumSpoti;

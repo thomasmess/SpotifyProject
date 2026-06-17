@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Spotify.Models;
 using Spotify.DTo;
-
-using Microsoft.AspNetCore.Authorization;
+namespace Spotify.UtenteSpoti;
 
 
 [ApiController]
