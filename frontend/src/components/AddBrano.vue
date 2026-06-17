@@ -44,7 +44,7 @@
 
 <script setup>
 import { onMounted, ref} from 'vue';
-import { GetAllArtisti, GetAllGeneri } from './ApiCalls';
+import { GetAllArtisti, GetAllGeneri ,fetchConAuth} from './ApiCalls';
 
 const emit = defineEmits(['update']);
 function updateAddBranobool() {
@@ -85,13 +85,15 @@ async function AddBrano() {
     } 
     else throw new Exeption("File audio mancante!");
     
-    const response = await fetch('/api/Brano/AddBrano', {
+    const response = await fetchConAuth('/api/Brano/AddBrano', {
         method: 'POST',
            headers: {
             'Authorization': `Bearer ${jwt}`
            },
         body: formData 
     });
+     if (!response) 
+        return;
     if (response.ok) {
         updateAddBranobool();
         window.emitter.emit('refreshBrani');

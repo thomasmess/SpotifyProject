@@ -16,6 +16,7 @@
 
 <script setup>  
 import { ref } from 'vue';
+import { fetchConAuth } from './ApiCalls';
 const NomeArtista = ref("");
 const DataNascita = ref("");
 const Nazionalita = ref("");
@@ -24,20 +25,16 @@ function updateAddArtistaBool() {
     emits('update', false);
 }
 async function AddArtista() {
-    const jwt = localStorage.getItem('jwtToken'); 
-    const response = await fetch('/api/Artista/AddArtista', {
+    const response = await fetchConAuth('/api/Artista/AddArtista', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
         body: JSON.stringify({
             nome_artista: NomeArtista.value,
             data_nascita: DataNascita.value,
             nazionalita: Nazionalita.value,
         })
     });
+     if (!response) 
+        return;
     if(response.status === 200){
         window.emitter.emit('refreshArtisti');
         updateAddArtistaBool();

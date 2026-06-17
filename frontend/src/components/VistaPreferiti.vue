@@ -36,6 +36,7 @@
 
 <script setup>
 import {onMounted, ref } from 'vue';
+import { fetchConAuth } from './ApiCalls';
 const emit = defineEmits(['open','openGenere']);
 const jwt = localStorage.getItem('jwtToken');
 const genere=ref([]);
@@ -43,13 +44,11 @@ const album=ref([]);
 const artista=ref([]);
 const brano =ref([]);
 async function GetGeneriPreferiti() {
-        const response = await fetch(`/api/Genere/GetGeneriPreferiti`, {
+        const response = await fetchConAuth(`/api/Genere/GetGeneriPreferiti`, {
             method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${jwt}`,
-                'Accept': 'application/json'
-            }
         });
+        if (!response) 
+            return;
         if(response.status === 200){
             genere.value = await response.json();
         } else {
@@ -58,13 +57,12 @@ async function GetGeneriPreferiti() {
         }
 }
 async function GetBraniPreferiti() {
-        const response = await fetch(`/api/Brano/GetBraniPreferiti`, {
+        const response = await fetchConAuth(`/api/Brano/GetBraniPreferiti`, {
             method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${jwt}`,
-                'Accept': 'application/json'
-            }
+           
         });
+        if (!response) 
+            return;
         if(response.status === 200){
             brano.value = await response.json();
         } else {
@@ -73,13 +71,12 @@ async function GetBraniPreferiti() {
         }
 }
 async function GetAlbumPreferiti() {
-        const response = await fetch(`/api/Album/GetAlbumPreferiti`, {
+        const response = await fetchConAuth(`/api/Album/GetAlbumPreferiti`, {
             method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${jwt}`,
-                'Accept': 'application/json'
-            }
+          
         });
+        if (!response) 
+            return;
         if(response.status === 200){
             album.value = await response.json();
         } else {
@@ -88,13 +85,12 @@ async function GetAlbumPreferiti() {
         }
 }
 async function GetArtistiPreferiti() {
-        const response = await fetch(`/api/Artista/GetArtistiPreferiti`, {
+        const response = await fetchConAuth(`/api/Artista/GetArtistiPreferiti`, {
             method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${jwt}`,
-                'Accept': 'application/json'
-            }
+          
         });
+        if (!response) 
+            return;
         if(response.status === 200){
             artista.value = await response.json();
         } else {
@@ -103,64 +99,39 @@ async function GetArtistiPreferiti() {
         }
 }
 async function TogglePreferitoBrano(item) {
-
-    const response = await fetch(`api/Brano/TogglePreferitoBrano/${item.id_brano}`, {
-    method: 'PUT',
-       headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-    });
-   if (!response.ok) {
+    const response = await fetchConAuth(`api/Brano/TogglePreferitoBrano/${item.id_brano}`, {
+         method: 'PUT' 
+        });
+    if (!response || !response.ok) 
         console.error("Errore toggle preferito");
-    }  else item.preferito = !item.preferito;
-
+    else item.preferito = !item.preferito;
 }
+
 async function TogglePreferitoAlbum(item) {
-
-    const response = await fetch(`api/Album/TogglePreferitoAlbum/${item.id_album}`, {
-         method: 'PUT',
-         headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
+    const response = await fetchConAuth(`api/Album/TogglePreferitoAlbum/${item.id_album}`, { 
+        method: 'PUT' 
     });
-   if (!response.ok) {
+    if (!response || !response.ok) 
         console.error("Errore toggle preferito");
-    }  else item.preferito = !item.preferito;
-
+    else item.preferito = !item.preferito;
 }
+
 async function TogglePreferitoArtista(item) {
-
-    const response = await fetch(`api/Artista/TogglePreferitoArtista/${item.id_artista}`, {
-         method: 'PUT',
-         headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-      
+    const response = await fetchConAuth(`api/Artista/TogglePreferitoArtista/${item.id_artista}`, { 
+        method: 'PUT' 
     });
-  if (!response.ok) {
+    if (!response || !response.ok) 
         console.error("Errore toggle preferito");
-    }  else item.preferito = !item.preferito;
-
+    else item.preferito = !item.preferito;
 }
-async function TogglePreferitoGenere(item) {
 
-    const response = await fetch(`api/Genere/TogglePreferitoGenere/${item.id_genere}`, {
-         method: 'PUT',
-         headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-    });
-    if (!response.ok) {
+async function TogglePreferitoGenere(item) {
+    const response = await fetchConAuth(`api/Genere/TogglePreferitoGenere/${item.id_genere}`, {
+         method: 'PUT' 
+        });
+    if (!response || !response.ok) 
         console.error("Errore toggle preferito");
-    }  else item.preferito = !item.preferito;
+    else item.preferito = !item.preferito;
 }
 onMounted(() => {
     GetGeneriPreferiti();

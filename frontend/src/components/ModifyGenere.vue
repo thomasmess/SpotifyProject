@@ -13,24 +13,21 @@
 
 <script setup>
 import { ref ,onMounted} from 'vue';
+import { fetchConAuth } from './ApiCalls';
 const emit = defineEmits(['close']);
 const props = defineProps({
   genere: Object
 });
 const NomeGenere = ref(props.genere.nome_genere);
 async function ModifyGenere() {
-    const jwt = localStorage.getItem('jwtToken'); 
-    const response = await fetch(`/api/Genere/ModifyGenere/${props.genere.id_genere}`, {
+    const response = await fetchConAuth(`/api/Genere/ModifyGenere/${props.genere.id_genere}`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
         body: JSON.stringify({      
             nome_genere: NomeGenere.value,
         })
     });
+    if (!response) 
+        return;
     if(response.status === 200 ){
         window.emitter.emit('refreshGeneri');
         emit('close', false);

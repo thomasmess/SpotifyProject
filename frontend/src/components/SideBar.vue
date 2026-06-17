@@ -1,13 +1,15 @@
 
 <template>
     <div class="sidebar">
-        <img src="../assets/logo.png">
-        <button class="btncreate" @click="updateBools(false, false, false, false, true)"> ＋ Crea</button>
-        <router-link :to="`/Library`"class="btn-menu" @click="() => { 
+        <div class="header-row-sidebar">
+            <img src="../assets/logo.png">
+             <router-link :to="`/Library`"class="btn-menu" @click="() => { 
             }">📚 La tua libreria</router-link>
-        <router-link :to="`/`"class="btn-menu" @click="() => { 
+            <router-link :to="`/`"class="btn-menu" @click="() => { 
             }">🏠 Home</router-link>
-         
+             <button class="btncreate" @click="updateBools(false, false, false, false, true)"> ＋ Crea</button>
+        </div>
+            <button class="btnLogout" @click="Logout()">Logout</button>
         <div class="createmenu" v-if="createmenubool">
             <img class="closebutton" @click="() => {createmenubool = false}" src="../assets/x-mark-16.png" width="15">
             <button class="btn-createmenu" @click="updateBools(false, false, false, true, false)">+ Nuovo Album</button>
@@ -29,8 +31,11 @@ import AddBrano from './AddBrano.vue';
 import AddGenere from './AddGenere.vue';
 import AddAlbum from './AddAlbum.vue';
 import AddArtista from './AddArtista.vue';
+import { useRouter } from 'vue-router'
+const router = useRouter();
 import { ref } from 'vue';
-
+const jwt = localStorage.getItem('jwtToken');
+const refreshToken = localStorage.getItem('refreshToken');
 const props = defineProps({
     addArtistbool: Boolean,
     addBranobool: Boolean,
@@ -39,13 +44,18 @@ const props = defineProps({
 });
 
 const createmenubool = ref(false);
-const emit = defineEmits(['update']);
+const emit = defineEmits(['update','success']);
 const updateBools = (addArtist, addBrano, addGenere, addAlbum, createMenu) => {
     createmenubool.value = createMenu;
     emit('update', addArtist, addBrano, addGenere, addAlbum);
 };
 
-
+async function Logout() {
+    localStorage.removeItem('jwtToken');
+    localStorage.removeItem('refreshToken');
+    window.emitter.emit('success',false);
+    router.push('/Login');
+}
 
 
 </script>

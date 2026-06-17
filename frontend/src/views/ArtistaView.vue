@@ -38,6 +38,7 @@
 <script setup>
 import OpenBrano from '@/components/OpenBrano.vue';
 import ModifyArtista from '@/components/ModifyArtista.vue';
+import { fetchConAuth } from '@/components/ApiCalls';
 import { onUnmounted, onMounted, ref } from 'vue';
 const OpenBools= ref(false);
 const ModifyArtistBools=ref(false);
@@ -48,13 +49,11 @@ const album = ref([]);
 const props=defineProps(['id']);
 const jwt = localStorage.getItem('jwtToken')
 async function GetArtistaById(){
-    const response = await fetch(`/api/Artista/GetArtistiByID/${props.id}`, {
+    const response = await fetchConAuth(`/api/Artista/GetArtistiByID/${props.id}`, {
         method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
       });
+      if (!response) 
+        return;
       if(response.status === 200 ){
             artista.value = await response.json();
       }else{
@@ -63,13 +62,11 @@ async function GetArtistaById(){
       }
 }
 async function GetBranoByIdArtista() {
-      const response = await fetch(`/api/Brano/GetBranoByIdArtista/${props.id}`, {
+      const response = await fetchConAuth(`/api/Brano/GetBranoByIdArtista/${props.id}`, {
         method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
       });
+      if (!response) 
+        return;
       if(response.status === 200){
             brani.value = await response.json();
       }else{
@@ -78,13 +75,12 @@ async function GetBranoByIdArtista() {
       }
 }
 async function GetAlbumByIdArtista() {
-        const response = await fetch(`/api/Album/GetAlbumByIdArtista/${props.id}`, {
+        const response = await fetchConAuth(`/api/Album/GetAlbumByIdArtista/${props.id}`, {
         method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
+    
       });
+      if (!response) 
+        return;
       if(response.status === 200 ){
             album.value = await response.json();
       }else{
@@ -94,13 +90,11 @@ async function GetAlbumByIdArtista() {
 }
 async function DeleteArtista() {
 
-    const response = await fetch(`/api/Artista/DeleteArtista/${props.id}`, {
+    const response = await fetchConAuth(`/api/Artista/DeleteArtista/${props.id}`, {
         method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
       });
+      if (!response) 
+        return;
       if(!response.ok){
          console.error('Error: ' + response.status);
       }

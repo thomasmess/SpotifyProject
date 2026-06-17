@@ -16,6 +16,7 @@
 
 <script setup>  
 import { ref , onMounted} from 'vue';
+import { fetchConAuth } from './ApiCalls';
 const NomeArtista = ref("");
 const DataNascita = ref("");
 const Nazionalita = ref("");
@@ -25,21 +26,17 @@ const props = defineProps({
 });
 
 async function ModifyArtista() {
-    const jwt = localStorage.getItem('jwtToken'); 
-    const response = await fetch(`/api/Artista/ModifyArtista/${props.artista.id_artista}`, {
+
+    const response = await fetchConAuth(`/api/Artista/ModifyArtista/${props.artista.id_artista}`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
         body: JSON.stringify({
             nome_artista: NomeArtista.value,
             data_nascita: DataNascita.value,
             nazionalita: Nazionalita.value
         })
     });
-       
+    if (!response) 
+        return;
      if(response.status === 200){
         window.emitter.emit('refreshArtisti');
         emit('close',false);

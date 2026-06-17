@@ -35,6 +35,7 @@
 <script setup>
 import{ref,watch}from 'vue'
 import ModifyBrano from '../components/ModifyBrano.vue'
+import { fetchConAuth } from './ApiCalls.js';
 import UploadOnBrano from '../components/UploadOnBrano.vue'
 const audioUrl = ref('');
 const ModifyBools = ref(false);
@@ -57,14 +58,11 @@ watch(() => props.brano.id_brano, () => {
 });
 
 async function PlayBrano() {
-    const response = await fetch(`/api/Brano/GetFileByIdBrano/${props.brano.id_brano}`, {
+    const response = await fetchConAuth(`/api/Brano/GetFileByIdBrano/${props.brano.id_brano}`, {
         method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
     });
-
+    if (!response) 
+        return;
     if (!response.ok) {
         console.error('Error: ' + response.status);
         PlayErrorbool.value=true;
@@ -77,13 +75,11 @@ async function PlayBrano() {
     
 }
 async function DownloadBrano() {
-    const response = await fetch(`/api/Brano/GetFileByIdBrano/${props.brano.id_brano}`, {
+    const response = await fetchConAuth(`/api/Brano/GetFileByIdBrano/${props.brano.id_brano}`, {
         method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
     });
+    if (!response) 
+        return;
     if (!response.ok) {
         console.error('Error: ' + response.status);
         DownloadErrorBools.value=true;
@@ -101,13 +97,11 @@ async function DownloadBrano() {
 
 }
 async function DeleteBrano() {
-    const response = await fetch(`api/Brano/DeleteBrano/${props.brano.id_brano}`,{
+    const response = await fetchConAuth(`api/Brano/DeleteBrano/${props.brano.id_brano}`,{
         method: 'DELETE',
-        headers:{
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
     });
+     if (!response) 
+        return;
        if (response.ok) {
         window.emitter.emit('refreshBrani');
         emit('close',false);

@@ -67,28 +67,14 @@
 
 <script setup>
 import{ref,onMounted} from 'vue'
-import { jwtDecode } from "jwt-decode";//libreria per decodificare jwt
+import { TokenValido } from '@/components/ApiCalls.js';
+import { useRouter } from 'vue-router'
+const router = useRouter();
 const Username = ref("");
 const Password = ref("");
 const LoginBool = ref (true);
 const TokenValid = ref(false);
-const emit = defineEmits(['success']);
 
-async function TokenCheck(){
-    const jwt = localStorage.getItem('jwtToken');
-    if (!jwt) return true;
-    const decoded = jwtDecode(jwt);
-    const expirationTime = decoded.exp;
-    const expirationDate = new Date(expirationTime * 1000);
-    if (expirationDate < new Date()) {
-            console.warn("Token scaduto!");
-            return TokenValid.value = false;
-        }
-        else{
-          emit('success', true);
-         return TokenValid.value = true;
-        }
-}
 async function AddUtente () {
     const response = await fetch('/api/Utente/Registrazione',{
         method: 'POST',
@@ -122,16 +108,18 @@ async function Login() {
     });
     if (response.status === 200){
         const data = await response.json();
-        localStorage.setItem('jwtToken', data);
-        emit('success', true);
+        localStorage.setItem('jwtToken', data.accessToken);
+        localStorage.setItem('refreshToken', data.refreshToken);
+        window.emitter.emit('success', true);
+        router.push('/'); 
     }
     else console.error('Error: ' + response.status);
-    Username.value="";
-    Password.value="";
+        Username.value="";
+        Password.value="";
 
 }
 onMounted(() => {
-  TokenCheck();
+  TokenValido();
 });
 </script>
 

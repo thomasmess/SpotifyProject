@@ -20,20 +20,18 @@
 <script setup>
 import { ref } from 'vue';
 import ModifyGenere from './ModifyGenere.vue';
+import { fetchConAuth } from './ApiCalls.js';
 const emit = defineEmits(['close']);
 const props = defineProps({
   genere: Object
 });
 const ModifyBools = ref(false);
-const jwt = localStorage.getItem('jwtToken'); 
 async function DeleteGenere() {
-    const response = await fetch(`/api/Genere/DeleteGeneri/${props.genere.id_genere}`, {
+    const response = await fetchConAuth(`/api/Genere/DeleteGeneri/${props.genere.id_genere}`, {
         method: 'DELETE',
-          headers:{
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
     });
+    if (!response) 
+        return;
     if (response.ok) {
         window.emitter.emit('refreshGeneri');
         emit('close', false);

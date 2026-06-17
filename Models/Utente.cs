@@ -14,4 +14,6 @@ public partial class Utente
     public string Tipo { get; set; } = null!;
 
     public virtual ICollection<Preferito> Preferitos { get; set; } = new List<Preferito>();
+
+    public virtual ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }

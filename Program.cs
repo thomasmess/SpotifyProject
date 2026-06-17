@@ -9,6 +9,10 @@ using Spotify.ArtistaSpoti;
 using Spotify.AlbumSpoti;
 using Spotify.BranoSpotiSpoti;
 var builder = WebApplication.CreateBuilder(args);
+string? jwtKey = builder.Configuration["Jwt:Key"];
+string? audiance = builder.Configuration["Jwt:Audience"];
+string? issuer = builder.Configuration["Jwt:Issuer"];
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddControllers();
@@ -27,9 +31,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = "SpotifyApi",
-        ValidAudience = "SpotifyApiClient",
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("megustaspotifyapimuchisimomegustaspotifyapimuchisimo"))
+        ValidIssuer = issuer,
+        ValidAudience = audiance,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
     };
     options.Events = new JwtBearerEvents
     {
@@ -49,7 +53,7 @@ if (app.Environment.IsDevelopment())
 }
 app.UseCors(options =>
 {
-    options.AllowAnyMethod().AllowAnyHeader();//uso della CORS policy per qualsiasi indirizzo con *( non serve perchè ho Vite) , per qualsiasi tipo di endpoint e per qualsiasi header (Sopratutto per Authorization : bearer)
+    options.AllowAnyMethod().AllowAnyHeader().AllowAnyOrigin();
 });
 app.UseRouting();
 app.UseAuthentication();
