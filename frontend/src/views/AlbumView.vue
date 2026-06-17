@@ -50,6 +50,7 @@ import ModifyAlbum from '../components/ModifyAlbum.vue'
 import OpenBrano from '@/components/OpenBrano.vue';
 import OpenGenere from '@/components/OpenGenere.vue';
 import { onUnmounted, onMounted, ref } from 'vue';
+import { fetchConAuth } from '@/components/ApiCalls.js';
 const OpenBools= ref(false);
 const OpenGenereBools= ref(false);
 const ModifyAlbumBools = ref(false);
@@ -74,13 +75,15 @@ async function DeleteAlbum() {
 
 }
 async function GetAlbumById(){
-    const response = await fetch(`/api/Album/GetAlbumByID/${props.id}`, {
+    const response = await fetchConAuth(`/api/Album/GetAlbumByID/${props.id}`, {
         method: 'GET',
         headers: {
             'Accept': 'application/json',
             'Authorization': `Bearer ${jwt}`
         }
       });
+      if (!response) 
+        return;
       if(response.status === 200){
             album.value = await response.json();
       }else{
@@ -89,13 +92,11 @@ async function GetAlbumById(){
       }
 }
 async function GetBranoByIdAlbum() {
-      const response = await fetch(`/api/Brano/GetBranoByIdAlbum/${props.id}`, {
+      const response = await fetchConAuth(`/api/Brano/GetBranoByIdAlbum/${props.id}`, {
         method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
       });
+      if (!response) 
+        return;
       if(response.status === 200){
             brani.value = await response.json();
       }else{
@@ -104,13 +105,12 @@ async function GetBranoByIdAlbum() {
       }
 }
 async function GetArtistiByIdAlbum() {
-      const response = await fetch(`/api/Artista/GetArtistiByIdAlbum/${props.id}`, {
+      const response = await fetchConAuth(`/api/Artista/GetArtistiByIdAlbum/${props.id}`, {
         method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
+       
       });
+      if (!response) 
+        return;
       if(response.status === 200 ){
             artista.value = await response.json();
            
@@ -120,13 +120,12 @@ async function GetArtistiByIdAlbum() {
       }
 }
 async function GetGenereByIdAlbum() {
-      const response = await fetch(`/api/Genere/GetGenereByIdAlbum/${props.id}`, {
+      const response = await fetchConAuth(`/api/Genere/GetGenereByIdAlbum/${props.id}`, {
         method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        }
+       
       });
+      if (!response) 
+        return;
       if(response.status === 200 ){
             genere.value = await response.json(); 
       }else{

@@ -82,14 +82,14 @@ public class BranoController : ControllerBase
     }
 
     [HttpPut("UploadOnBrano/{id}")]
-    [Authorization("AMIN")]
+    [Authorization("ADMIN")]
     public ActionResult UploadOnBrano([FromForm] UploadBranoDto dto, [FromRoute] Guid id)
     {
         services.UploadOnBrano(dto, id);
         return Ok();
     }
     [HttpPut("TogglePreferitoBrano/{id}")]
-    [Authorization("USER")]
+    [Authorization("USER", "ADMIN")]
     public IActionResult TogglePreferitoBrano([FromRoute] Guid id)
     {
         var claims = HttpContext.User.Claims;

@@ -53,7 +53,7 @@
 </template>
 <script setup>
 import { ref ,onMounted} from 'vue';
-import { GetAllArtisti, GetAllGeneri, GetAllBrano } from './ApiCalls';
+import { GetAllArtisti, GetAllGeneri, GetAllBrano ,fetchConAuth} from './ApiCalls';
 
 const emit = defineEmits(['close']);
 
@@ -76,14 +76,9 @@ const AlbumIdBrano=ref([]);
 
 
 async function ModifyAlbum() {
-    const jwt = localStorage.getItem('jwtToken'); 
-    const response = await fetch(`/api/Album/ModifyAlbum/${props.album.id_album}`, {
+
+    const response = await fetchConAuth(`/api/Album/ModifyAlbum/${props.album.id_album}`, {
         method: 'PUT',  
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
         body: JSON.stringify({
             titolo: TitoloAlbum.value,
             data_uscita: DataUscita.value,
@@ -93,15 +88,14 @@ async function ModifyAlbum() {
             ids_brani:AlbumIdBrano.value
         })
     });
-
+    if (!response) 
+        return;
     if(response.status === 200){
         window.emitter.emit('refreshAlbum');
         emit('close',false);
     } else {
         console.error('Error: ' + response.status);
     }
-
- 
 }
 onMounted(async () => {
     TitoloAlbum.value = props.album.titolo;

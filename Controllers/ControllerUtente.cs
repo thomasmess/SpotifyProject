@@ -18,7 +18,7 @@ public class UtenteController : ControllerBase
     }
 
     [HttpPost("Login")]
-    public IActionResult LoginProcedure(UtenteCreateDto dto)
+    public IActionResult LoginProcedure([FromBody] UtenteCreateDto dto)
     {
         var token = services.LoginProcedure(dto);
         if (token != null)
@@ -34,6 +34,23 @@ public class UtenteController : ControllerBase
         if (newutente != null)
             return Ok(newutente);
         else return Unauthorized("Username già usato");
+    }
+    [HttpPost("Refresh")]
+    public IActionResult RefreshToken([FromBody] string refreshToken)
+    {
+        try
+        {
+            var token = services.RefreshToken(refreshToken);
+            return Ok(token);
+        }
+        catch (NullReferenceException ex)
+        {
+            return Unauthorized(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            return Unauthorized(ex.Message);
+        }
     }
 
 }

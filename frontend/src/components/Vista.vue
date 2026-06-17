@@ -37,116 +37,101 @@
 
 <script setup>
 import { onUnmounted, onMounted, ref } from 'vue';
-import{GetAllArtisti,GetAllAlbum,GetAllBrano,GetAllGeneri} from './ApiCalls';
+import { GetAllArtisti, GetAllAlbum, GetAllBrano, GetAllGeneri, fetchConAuth } from './ApiCalls';
+import { useRouter } from 'vue-router';
+const router = useRouter();
 const emit = defineEmits(['open','openGenere']);
 
-const jwt = localStorage.getItem('jwtToken');
 //Artista
 const artista = ref([]);
 async function fetchArtisti() {
     const data = await GetAllArtisti();
+    if (data === null) { 
+        router.push('/Login'); 
+        return; 
+    }
     artista.value = data;
 }  
+
 //Album
 const album = ref([]);
 async function fetchAlbum() {
     const data = await GetAllAlbum();
+    if (data === null) { 
+        router.push('/Login'); 
+        return; 
+    }
     album.value = data;
 }
+
 //Brano
 const brano = ref([]);
 async function fetchBrano() {
     const data = await GetAllBrano();
+    if (data === null) { 
+        router.push('/Login'); 
+        return; 
+}
     brano.value = data;
 }
+
 //Genere
 const genere = ref([]);
 async function fetchGeneri() {
     const data = await GetAllGeneri();
+    if (data === null) {
+        router.push('/Login'); 
+        return; 
+    }
     genere.value = data;
 }
+
 async function TogglePreferitoBrano(item) {
-
-    const response = await fetch(`api/Brano/TogglePreferitoBrano/${item.id_brano}`, {
-    method: 'PUT',
-       headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-    });
-   if (!response.ok) {
+    const response = await fetchConAuth(`api/Brano/TogglePreferitoBrano/${item.id_brano}`, {
+         method: 'PUT' 
+        });
+    if (!response || !response.ok) 
         console.error("Errore toggle preferito");
-    } 
     else item.preferito = !item.preferito;
-
 }
+
 async function TogglePreferitoAlbum(item) {
-
-    const response = await fetch(`api/Album/TogglePreferitoAlbum/${item.id_album}`, {
-         method: 'PUT',
-         headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
+    const response = await fetchConAuth(`api/Album/TogglePreferitoAlbum/${item.id_album}`, { 
+        method: 'PUT' 
     });
- if (!response.ok) {
+    if (!response || !response.ok) 
         console.error("Errore toggle preferito");
-    } 
-     else item.preferito = !item.preferito;
-
-}
-async function TogglePreferitoArtista(item) {
-
-    const response = await fetch(`api/Artista/TogglePreferitoArtista/${item.id_artista}`, {
-         method: 'PUT',
-         headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-      
-    });
-    if (!response.ok) {
-        console.error("Errore toggle preferito");
-    } 
     else item.preferito = !item.preferito;
 }
-async function TogglePreferitoGenere(item) {
 
-    const response = await fetch(`api/Genere/TogglePreferitoGenere/${item.id_genere}`, {
-         method: 'PUT',
-         headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
+async function TogglePreferitoArtista(item) {
+    const response = await fetchConAuth(`api/Artista/TogglePreferitoArtista/${item.id_artista}`, { 
+        method: 'PUT' 
     });
-   if (!response.ok) {
+    if (!response || !response.ok) 
         console.error("Errore toggle preferito");
-    } 
-     else item.preferito = !item.preferito;
+    else item.preferito = !item.preferito;
+}
+
+async function TogglePreferitoGenere(item) {
+    const response = await fetchConAuth(`api/Genere/TogglePreferitoGenere/${item.id_genere}`, {
+         method: 'PUT' 
+        });
+    if (!response || !response.ok) console.error("Errore toggle preferito");
+    else item.preferito = !item.preferito;
 }
 
 onMounted(() => {
-        fetchGeneri();
-        fetchBrano();
-        fetchAlbum();
-        fetchArtisti();
-        window.emitter.on('refreshGeneri', () => {
-        fetchGeneri();
-         });
-        window.emitter.on('refreshBrani', () => {
-        fetchBrano();
-        });
-        window.emitter.on('refreshAlbum', () => {
-        fetchAlbum();
-        });
-        window.emitter.on('refreshArtisti', () => {
-        fetchArtisti();
-        });
+    fetchGeneri();
+    fetchBrano();
+    fetchAlbum();
+    fetchArtisti();
+    window.emitter.on('refreshGeneri', () => fetchGeneri());
+    window.emitter.on('refreshBrani', () => fetchBrano());
+    window.emitter.on('refreshAlbum', () => fetchAlbum());
+    window.emitter.on('refreshArtisti', () => fetchArtisti());
 });
+
 onUnmounted(() => {
     window.emitter.off('refreshGeneri');
     window.emitter.off('refreshBrani');

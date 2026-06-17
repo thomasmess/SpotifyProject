@@ -31,10 +31,13 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Preferito> Preferitos { get; set; }
 
+    public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
+
     public virtual DbSet<Utente> Utentes { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.UseNpgsql("Host=127.0.0.1 ;Port=5432;Database=Spotify;Username=thomasmessina;Password=1234");
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Album>(entity =>
@@ -231,6 +234,29 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("preferito_utente_fk");
         });
 
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+            entity.HasKey(e => e.IdToken).HasName("refresh_token_pk");
+
+            entity.ToTable("refresh_token");
+
+            entity.Property(e => e.IdToken)
+                .ValueGeneratedNever()
+                .HasColumnName("id_token");
+            entity.Property(e => e.DataCreazione).HasColumnName("data_creazione");
+            entity.Property(e => e.DataScadenza).HasColumnName("data_scadenza");
+            entity.Property(e => e.IdUtente).HasColumnName("id_utente");
+            entity.Property(e => e.Revocato).HasColumnName("revocato");
+            entity.Property(e => e.Token)
+                .HasColumnType("character varying")
+                .HasColumnName("token");
+
+            entity.HasOne(d => d.IdUtenteNavigation).WithMany(p => p.RefreshTokens)
+                .HasForeignKey(d => d.IdUtente)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("refresh_token_utente_fk");
+        });
+
         modelBuilder.Entity<Utente>(entity =>
         {
             entity.HasKey(e => e.IdUtente).HasName("utente_pk");
@@ -246,7 +272,6 @@ public partial class AppDbContext : DbContext
                 .HasColumnType("character varying")
                 .HasColumnName("password");
             entity.Property(e => e.Tipo)
-                .HasDefaultValueSql("USER")
                 .HasColumnType("character varying")
                 .HasColumnName("tipo");
             entity.Property(e => e.Username)

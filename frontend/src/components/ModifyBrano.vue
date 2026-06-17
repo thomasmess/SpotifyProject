@@ -42,7 +42,7 @@
 
 <script setup>
 import { ref,onMounted, watch } from 'vue';
-import { GetAllArtisti, GetAllGeneri } from './ApiCalls';
+import { GetAllArtisti, GetAllGeneri,fetchConAuth } from './ApiCalls';
 const emit = defineEmits(['close']);
 const props = defineProps({
     brano: Object
@@ -57,14 +57,8 @@ const artista = ref([]);
 const genere = ref([]);
 
 async function ModifyBrano() {
-    const jwt = localStorage.getItem('jwtToken'); 
-    const response = await fetch(`api/Brano/ModifyBrano/${props.brano.id_brano}`, {
+    const response = await fetchConAuth(`api/Brano/ModifyBrano/${props.brano.id_brano}`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
         body: JSON.stringify({
             titolo_brano: TitoloBrano.value,
             durata: Durata.value,
@@ -74,6 +68,8 @@ async function ModifyBrano() {
             id_genere: BranoIdGenere.value,
         })
     });
+    if (!response) 
+        return;
     if (response.ok) {
         window.emitter.emit('refreshBrani');
         emit('close',false);

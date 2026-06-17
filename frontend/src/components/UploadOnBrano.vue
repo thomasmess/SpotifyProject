@@ -13,6 +13,7 @@
 <script setup>
 
 import { ref,onMounted } from 'vue';
+import { fetchConAuth } from './ApiCalls';
 const emit = defineEmits(['close']);
 const props = defineProps({
     brano: Object
@@ -31,13 +32,15 @@ async function UploadOnBrano() {
         formData.append('file', File.value);
     } 
     else throw new Exeption("File audio mancante!");
-    const response = await fetch(`api/Brano/UploadOnBrano/${props.brano.id_brano}`,{
+    const response = await fetchConAuth(`api/Brano/UploadOnBrano/${props.brano.id_brano}`,{
         headers:{
             'Authorization': `Bearer ${jwt}`
         },
         method: 'PUT',
         body: formData 
     });
+     if (!response) 
+        return;
        if (response.ok) {
         emit('close',true);
     } else {

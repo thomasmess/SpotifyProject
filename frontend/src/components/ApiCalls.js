@@ -1,71 +1,101 @@
- const jwt = localStorage.getItem('jwtToken');
+ import { jwtDecode } from "jwt-decode";
 
-async function GetAllArtisti() {
-   
-    const response = await fetch(`/api/Artista/GetAllArtisti`, {
-        method: 'GET',
-        headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Accept': 'application/json'
-        }
+
+export async function GetAllArtisti() {
+    const response = await fetchConAuth('/api/Artista/GetAllArtisti', { 
+        method: 'GET' 
     });
-    if (response.status==200) {
+    if (!response) 
+        return null; 
+    if (response.status === 200) 
         return await response.json();
+    else return null;
+}
+
+export async function GetAllAlbum() {
+    const response = await fetchConAuth('/api/Album/GetAllAlbum', { 
+        method: 'GET' 
+    });
+    if (!response) 
+        return null;
+    if (response.status === 200) 
+        return await response.json();
+    else return null;
+}
+
+export async function GetAllBrano() {
+    const response = await fetchConAuth('/api/Brano/GetAllBrano', { 
+        method: 'GET' 
+    });
+    if (!response) 
+        return null;
+    if (response.status === 200) 
+        return await response.json();
+    else return null;
+}
+
+export async function GetAllGeneri() {
+    const response = await fetchConAuth('/api/Genere/GetAllGeneri', { 
+        method: 'GET' 
+    });
+    if (!response) 
+        return null;
+    if (response.status === 200) 
+        return await response.json();
+    else return null;
+}
+async function TryRefresh() {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) 
+            return false;
+    const response = await fetch('/api/Utente/Refresh', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify(refreshToken)
+    });
+    if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem('jwtToken', data.accessToken);
+        localStorage.setItem('refreshToken', data.refreshToken);
+        return true;
     } else {
-        console.error('Error: ' + response.status);
-        return [];
+        localStorage.removeItem('jwtToken');
+        localStorage.removeItem('refreshToken');
+        return false;
     }
 }
-async function GetAllAlbum() {
-  
-    const response = await fetch(`/api/Album/GetAllAlbum`, {
-        method: 'GET',
+
+export async function TokenValido() {
+    const jwt = localStorage.getItem('jwtToken');
+    if (!jwt) 
+        return false;
+    const decoded = jwtDecode(jwt);
+    const scaduto = new Date(decoded.exp * 1000) < new Date();
+    if (!scaduto) 
+        return true; 
+    console.warn("Access token scaduto, provo il refresh...");
+    return await TryRefresh();
+}
+
+export async function fetchConAuth(url, options = {}) {
+    const valido = await TokenValido();
+    if (!valido) 
+        return null;
+    
+    const jwt = localStorage.getItem('jwtToken');
+
+    const response = await fetch(url, {
+        ...options,
         headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
             'Authorization': `Bearer ${jwt}`,
-            'Accept': 'application/json'
+            ...options.headers
         }
     });
-    if(response.status === 200 ){
-            return await response.json();
-    
-    }else{
-        console.error('Error: ' + response.status);
-        return [];
-    }
-}   
-async function GetAllBrano() {
-   
-    const response = await fetch(`/api/Brano/GetAllBrano`, {
-        method: 'GET',
-        headers: {
-            'Authorization': `Bearer ${jwt}`,
-            'Accept': 'application/json'
-        }
-                });
-                if(response.status === 200){
-                     return await response.json();
-                }else{
-                    console.error('Error: ' + response.status);
-                    return [];
-                }
-}  
-async function GetAllGeneri() {
-   
-        const response = await fetch(`/api/Genere/GetAllGeneri`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${jwt}`,
-                'Accept': 'application/json'
-            }
-        });
-
-        if(response.status === 200){
-            return await response.json();
-        } else {
-            console.error('Error: ' + response.status);
-            return [];
-        }
+    return response;
 }
 
-
-export {GetAllArtisti, GetAllAlbum, GetAllBrano, GetAllGeneri};

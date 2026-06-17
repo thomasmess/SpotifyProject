@@ -10,7 +10,7 @@
     </div> 
 </template>
 <script setup>
-
+import { fetchConAuth } from './ApiCalls';
 import { ref } from 'vue';  
 const emit = defineEmits(['update']);
 function updateAddGenereBool(){
@@ -19,18 +19,15 @@ function updateAddGenereBool(){
 const NomeGenere = ref("");
 
 async function AddGenere() {
-    const jwt = localStorage.getItem('jwtToken'); 
-    const response = await fetch('/api/Genere/AddGenere', {
+    const response = await fetchConAuth('/api/Genere/AddGenere', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${jwt}`
-        },
         body: JSON.stringify({
             nome_genere: NomeGenere.value,
         })
     });
+    
+    if (!response) 
+        return;
     if(response.status === 200 ){
         window.emitter.emit('refreshGeneri');
         updateAddGenereBool();
